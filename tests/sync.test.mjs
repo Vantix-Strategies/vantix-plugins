@@ -63,7 +63,7 @@ test("desktop membership follows explicit assignment, not directory or sidebar",
   assert.equal(fields.nativeProjectId.length, 64);
   assert.ok(!JSON.stringify(fields).includes(project.id));
   assert.equal(await nativeProject(home, "unknown"), undefined);
-  assert.ok(!context(input.session_id).includes(project.name));
+  assert.ok(!context(input).includes(project.name));
   save({ "projectless-thread-ids": [input.session_id] });
   assert.deepEqual(await nativeProject(home, input.session_id), { projectState: "none" });
 });

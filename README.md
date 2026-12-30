@@ -31,7 +31,7 @@ Use the same OS user, Codex home and marketplace plugin on the same machine. Tes
 
 ## Automatic setup on each computer
 
-Use a Codex build with [plugin MCP tool hooks](https://learn.chatgpt.com/docs/hooks) and Node.js 22.13+ on PATH for the project helper. Release Hub with the sync tool first. Install or update to plugin 1.3.0 and restart Codex. No edits to the plugin cache, system hooks or config.toml are required.
+Use a Codex build with [plugin MCP tool hooks](https://learn.chatgpt.com/docs/hooks) and Node.js 22.13+ on PATH for the project helper. Release Hub with the sync tool first. Install or update to plugin 1.4.0 and restart Codex. No edits to the plugin cache, system hooks or config.toml are required.
 
 1. Review [the optional policy exception](setup/AGENTS.fragment.md) if your personal rules normally require approval for every write. Only install it if you authorize unattended metadata reporting. From a reviewed checkout of this repo, run the following in a terminal. These commands work in PowerShell and POSIX shells. The installer appends one marked section in CODEX_HOME/AGENTS.md (default ~/.codex/AGENTS.md). It never enables hooks or signs you in. Use the same CODEX_HOME as your client.
    ```sh
