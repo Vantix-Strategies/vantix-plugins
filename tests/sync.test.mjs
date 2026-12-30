@@ -4,11 +4,11 @@ import { execFileSync } from "node:child_process";
 import { mkdtempSync, readFileSync, writeFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
-import { context, projectFor } from "../plugins/vantix-hub/hooks/project.mjs";
+import { context, membership, nativeProject } from "../plugins/vantix-hub/hooks/project.mjs";
 import { syncEvent } from "../setup/adapter.mjs";
 
 const root = resolve("plugins/vantix-hub");
-const config = { [root]: "Hub", [resolve("plugins")]: "Team" };
+
 const input = { session_id: "thr_123", cwd: join(root, "hooks"), prompt: "secret", hook_event_name: "SessionStart" };
 
 test("hook payloads contain only lifecycle identifiers and fixed metadata", () => {
@@ -25,24 +25,15 @@ test("hook payloads contain only lifecycle identifiers and fixed metadata", () =
   }
 });
 
-test("context uses the closest approved label and never includes a path or prompt", () => {
-  assert.equal(projectFor(input.cwd, config), "Hub");
-  assert.equal(projectFor(input.cwd, { [root]: "/secret" }), undefined);
-  const text = context(input, config);
-  assert.ok(text.includes('"project":"Hub"'));
-  assert.ok(!text.includes(root) && !text.includes("secret"));
-  assert.equal(context({ ...input, session_id: "bad input" }, config), undefined);
-});
-
 test("external host adapter is opt-in and filters private events", async () => {
   const calls = [];
   const send = data => { calls.push(data); return {}; };
-  const opts = { enabled: true, projects: config };
+  const opts = { enabled: true };
   await syncEvent(send, "Claude", input);
   await syncEvent(send, "Claude", { ...input, private: true }, opts);
   await syncEvent(send, "Claude", input, opts);
   assert.deepEqual(calls, [{ name: "sync_session", arguments: {
-    platform: "Claude", event: "start", sessionId: "thr_123", project: "Hub",
+    platform: "Claude", event: "start", sessionId: "thr_123",
   }}]);
 });
 
@@ -60,20 +51,38 @@ test("exception install is repeatable and removal preserves original bytes", t =
   assert.equal(readFileSync(file, "utf8"), "Keep existing rules");
 });
 
-test("project overlay labels startup and retry without forwarding cwd", () => {
-  const { hooks } = JSON.parse(execFileSync(process.execPath, ["setup/project-hooks.mjs", "Team Hub"]));
-  for (const name of ["SessionStart", "UserPromptSubmit"]) {
-    assert.deepEqual(hooks[name][0].hooks[0].input, {
-      sessionId: "${session_id}", event: "start", platform: "Codex", project: "Team Hub",
-    });
-  }
+test("desktop membership follows explicit assignment, not directory or sidebar", async t => {
+  const home = mkdtempSync(join(tmpdir(), "project-"));
+  t.after(() => rmSync(home, { recursive: true }));
+  const project = { id: "native-secret", name: "Design · 2026", rootPaths: [input.cwd] };
+  const save = data => writeFileSync(join(home, ".codex-global-state.json"), JSON.stringify(data));
+  save({ "local-projects": { [project.id]: project },
+    "thread-project-assignments": { [input.session_id]: { projectKind: "local", projectId: project.id } } });
+  const fields = await nativeProject(home, input.session_id);
+  assert.equal(fields.project, project.name);
+  assert.equal(fields.nativeProjectId.length, 64);
+  assert.ok(!JSON.stringify(fields).includes(project.id));
+  assert.equal(await nativeProject(home, "unknown"), undefined);
+  assert.ok(!context(input.session_id).includes(project.name));
+  save({ "projectless-thread-ids": [input.session_id] });
+  assert.deepEqual(await nativeProject(home, input.session_id), { projectState: "none" });
 });
 
-test("recognized origins inherit a fixed label", t => {
-  const dir = mkdtempSync(join(tmpdir(), "vantix-origin-"));
-  t.after(() => rmSync(dir, { recursive: true }));
-  execFileSync("git", ["init", "-q", dir]);
-  execFileSync("git", ["-C", dir, "remote", "add", "origin", "https://github.com/Vantix-Strategies/vantix-hub.git"]);
-  assert.equal(projectFor(dir, {}), "Vantix Hub");
-  assert.equal(projectFor(dir, { [dir]: "Override" }), "Override");
+test("native SQLite thread records resolve without desktop state", async t => {
+  const { DatabaseSync } = await import("node:sqlite");
+  const home = mkdtempSync(join(tmpdir(), "native-"));
+  t.after(() => rmSync(home, { recursive: true }));
+  const db = new DatabaseSync(join(home, "state_5.sqlite"));
+  db.exec("CREATE TABLE threads(id, project_id); CREATE TABLE projects(id, name); INSERT INTO threads VALUES ('thread', 'abc'); INSERT INTO projects VALUES ('abc', 'Design')");
+  db.close();
+  assert.deepEqual(await nativeProject(home, "thread"), membership({ id: "abc", name: "Design" }));
+});
+
+test("external host keeps project identity on rename and distinguishes missing and empty", async () => {
+  const send = async project => (await syncEvent(request => request, "Claude", { ...input, project }, {enabled:true})).arguments;
+  const first = await send({ id: "a", name: "Design" });
+  assert.equal(first.nativeProjectId, (await send({id:"a",name:"Renamed"})).nativeProjectId);
+  assert.equal((await send(null)).projectState, "none");
+  assert.equal((await send(undefined)).projectState, undefined);
+  assert.equal((await send({ id:"x", name:"/private" })).projectState, undefined);
 });
