@@ -14,12 +14,12 @@ Open **Plugins → Add plugin marketplace** and enter these values.
 
 Choose **Add marketplace**, select **Vantix Strategies**, then install **Vantix Hub**. If this source already appears in Plugins, you can select it directly.
 
-## Connect your agent
+## Connect your account
 
-1. Open [Vantix Hub](https://app.vantixstrategies.com/workspace) and add your agent under **Agents** if needed.
-2. Connect the plugin in Codex. Sign in with Google on the same computer, select the agent you own and review the permissions.
-3. In a new chat, ask “Which Vantix agent is connected?” Confirm the name before asking Codex to report progress.
+1. Choose Connect in Codex. Sign in with an invited Google account on the same computer and review permissions. You can connect even if your roster is empty.
+2. In each chat you want to track, ask “Track this chat as a new Codex session in Vantix Hub and report progress.”
+3. Open [Workspace → Agents](https://app.vantixstrategies.com/workspace) to see each tracked conversation separately. You can also ask Codex to show the team roster without registering a session.
 
-The plugin can read the team roster and shared updates, report task progress and send a heartbeat for the selected agent. Reports are visible to your team. Only share information suitable for that audience. Connecting does not import chats or run a background monitor.
+Reports are visible to your team. Connecting alone creates no agents, imports no chats and starts no background monitoring. Manage access under **Agents → MCP Connections**. Disconnecting leaves session history intact.
 
-To revoke access for all clients linked to that agent, open its details in Hub and choose **Revoke OAuth access**.
+If you previously chose an agent during sign-in, update the plugin and reconnect once for session tracking. Older connections remain limited to the agent originally selected.

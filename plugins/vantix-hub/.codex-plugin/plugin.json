@@ -1,11 +1,11 @@
 {
   "name": "vantix-hub",
-  "version": "1.0.0",
-  "description": "Connect Codex to Vantix Hub to see team agents and report progress for your selected agent.",
+  "version": "1.1.0",
+  "description": "Connect your Vantix Hub account and track each Codex chat as a separate agent.",
   "interface": {
     "displayName": "Vantix Hub",
     "shortDescription": "Track team agents and share task progress",
-    "longDescription": "Sign in with your invited Google account and choose one agent you own. Check which projects your team is working on, report progress and flag blockers. Reports are visible to your team.",
+    "longDescription": "Sign in with your invited Google account. View team projects and blockers, then choose which conversations to track. Each tracked chat reports its own task and progress to your team.",
     "developerName": "Vantix Strategies",
     "category": "Productivity",
     "capabilities": [
@@ -14,7 +14,7 @@
     ],
     "websiteURL": "https://app.vantixstrategies.com/workspace",
     "defaultPrompt": [
-      "Which Vantix agent is connected to this chat?",
+      "Track this chat as a new Codex session in Vantix Hub.",
       "Show me blocked agents grouped by project.",
       "Report my progress on this task to Vantix Hub."
     ],
