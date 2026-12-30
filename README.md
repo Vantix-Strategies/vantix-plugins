@@ -14,7 +14,7 @@ Open **Plugins → Add plugin marketplace** and enter these values.
 
 Choose **Add marketplace**, select **Vantix Strategies**, then install **Vantix Hub**. If this source already appears in Plugins, you can select it directly.
 
-## Connect Vantix Hub 2.1.0
+## Connect Vantix Hub 2.1.1
 
 Refresh the marketplace and update the plugin on each native host. Restart Codex and reconnect with your invited Google account. Grants issued before the OAuth registry cutover require a new sign-in. Never copy tokens between machines. A public marketplace installation grants no access to Hub data.
 
@@ -51,6 +51,12 @@ Connect once per account and opt in to automatic tracking requests across cloud 
 2. In [Plugins](https://chatgpt.com/plugins) use **Add → Add custom MCP server** unless already connected. Name it **Vantix Hub MCP**, enter `https://app.vantixstrategies.com/api/mcp`, choose OAuth with CIMD and select only the five permissions above. Clear all messaging scopes. Review the consent page and sign in yourself. A skills-only plugin cannot supply the connection.
 3. Review the team-visible reporting rule. Append it under **Settings → Personalization → Custom instructions → Codex**, preserving existing rules, then save. To combine locally with existing instructions, pipe them to `node setup/cloud.mjs enable --stdin`. Never enter secrets. No instructions are uploaded by this command.
 4. Test each environment using the steps below before relying on automatic reporting.
+
+#### Keep one registration per chat
+
+For existing Cloud accounts, replace the entire v1 or v2 tracking block with the [v3 rule](setup/cloud-instructions.txt) and save it for future chats. The helper upgrades exact original blocks and stops on modified or duplicate blocks. Plugin updates do not edit personal instructions.
+
+Generate one private random UUIDv4 with a secure generator before calling `start_session` and pass it as `sessionKey`. Retain it privately across turns. If the reply is lost, retry once with the identical arguments and key. Use that key for reports and heartbeats. The public `agent.id` cannot resume a session. For older keyless registrations, only the original reply's top-level `sessionKey` works. If lost, stop and leave the old row alone. Never paste keys into prompts or support screenshots. Approval prompts are controlled separately.
 
 #### Check whether a chat can report without approval
 

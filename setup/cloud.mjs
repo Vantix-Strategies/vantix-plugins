@@ -5,24 +5,20 @@ import { checkDiscovery } from "./check-discovery.mjs";
 const read = path => readFileSync(new URL(path, import.meta.url), "utf8");
 const server = JSON.parse(read("../plugins/vantix-hub/.mcp.json")).mcpServers.vantix;
 export const rule = read("./cloud-instructions.txt").trim();
-const previousRule = read("./cloud-v1.txt").trim();
+const legacyRules = [read("./cloud-v1.txt").trim(), read("./cloud-v2.txt").trim()];
 const scopes = ["agents:read", "projects:read", "updates:read", "sessions:write", "sessions:heartbeat"];
 
-export function compose(existing, mode, block = rule) {
-  // Only upgrade a byte-for-byte match. Preserve every surrounding personal rule.
-  if (block === rule && existing.includes(previousRule)) {
-    if (mode === "remove") return compose(existing, mode, previousRule);
-    existing = existing.replace(previousRule, rule);
-  }
-  const begin = block === rule ? "[Vantix Cloud tracking v2]" : "[Vantix Cloud tracking v1]";
-  const end = "[/Vantix Cloud tracking]";
-  if (!block.startsWith(begin) || !block.endsWith(end) || !["enable", "remove"].includes(mode))
-    throw Error("Expected enable or remove and a complete tracking rule");
+export function compose(existing, mode) {
+  if (!["enable", "remove"].includes(mode)) throw Error("Expected enable or remove");
+  // Match exact releases only. Any extra or edited tracking block remains
+  // visible to the duplicate check, so personal rules are never overwritten.
+  const block = legacyRules.find(old => existing.includes(old)) ?? rule;
   const parts = existing.split(block);
   if (parts.length > 2 || parts.some(part => /\[\/?Vantix Cloud tracking/i.test(part)))
     throw Error("Review duplicate or modified Vantix tracking instructions before continuing");
   if (mode === "remove") return parts.length === 1 ? existing : parts[0].replace(/\n\n$/, "") + parts[1];
-  return parts.length === 2 ? existing : (existing ? existing + "\n\n" : "") + block;
+  if (parts.length === 2) return parts[0] + rule + parts[1];
+  return (existing ? existing + "\n\n" : "") + rule;
 }
 
 export async function prepare(existing, mode, discover = checkDiscovery) {

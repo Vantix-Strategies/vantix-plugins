@@ -36,7 +36,7 @@ export async function deliver(args) {
   }
   const timer = setTimeout(() => { fail(); child.kill(); }, 10000);
   try {
-    await call("initialize", { clientInfo: { name: "vantix_projects", version: "2.1.0" }, capabilities: { experimentalApi: true } });
+    await call("initialize", { clientInfo: { name: "vantix_projects", version: "2.1.1" }, capabilities: { experimentalApi: true } });
     send("initialized", {});
     const { thread } = await call("thread/start", { ephemeral: true, sandbox: "read-only" });
     const result = await call("mcpServer/tool/call", {

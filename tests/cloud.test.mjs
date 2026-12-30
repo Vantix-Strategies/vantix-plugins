@@ -39,3 +39,22 @@ test("only the exact legacy cloud policy upgrades; descriptive fallback and rena
   assert.match(rule, /rename.*title in report_status/);
   assert.doesNotMatch(rule, /with name "Cloud session"/);
 });
+
+test("v2 upgrades in place, removes offline, and rejects ambiguous instructions", () => {
+  const v2 = readFileSync("setup/cloud-v2.txt", "utf8").trim();
+  const v1 = readFileSync("setup/cloud-v1.txt", "utf8").trim();
+  const original = "Keep my rules.\n\n" + v2 + "\nOther rules.";
+  assert.equal(compose(original, "enable"), "Keep my rules.\n\n" + rule + "\nOther rules.");
+  assert.equal(compose(original, "remove"), "Keep my rules.\nOther rules.");
+  for (const bad of [v2 + v2, v1 + v2, v2 + rule, v2.replace("heartbeat", "custom")])
+    for (const mode of ["enable", "remove"]) assert.throws(() => compose(bad, mode));
+});
+
+test("v3 registers with one caller-generated private key and retries only the same start", () => {
+  assert.ok(rule.startsWith("[Vantix Cloud tracking v3]"));
+  assert.match(rule, /Before first registration.*secure generator.*random UUIDv4 sessionKey.*start_session once with that key/);
+  assert.match(rule, /retry once with identical arguments and same key/);
+  assert.match(rule, /Never use agent\.id/);
+  assert.match(rule, /key missing.*stop tracking/);
+  assert.doesNotMatch(rule, /no sessionKey|omit sessionKey|without sessionKey/i);
+});
