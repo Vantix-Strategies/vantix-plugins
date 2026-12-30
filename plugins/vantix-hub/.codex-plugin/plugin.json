@@ -1,6 +1,6 @@
 {
   "name": "vantix-hub",
-  "version": "1.4.0",
+  "version": "1.5.0",
   "description": "Connect your Vantix Hub account and track each Codex chat as a separate agent.",
   "interface": {
     "displayName": "Vantix Hub",

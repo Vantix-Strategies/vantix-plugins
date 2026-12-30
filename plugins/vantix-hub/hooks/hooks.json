@@ -1,20 +1,9 @@
 {
-  "description": "Share team-visible session activity with Vantix Hub. Disable before private work.",
+  "description": "Opt-in team-visible lifecycle sync. Configure enabled and shareTitles in CODEX_HOME/vantix-tracking.json. Disable before private work.",
   "hooks": {
     "SessionStart": [
       {
         "hooks": [
-          {
-            "type": "mcp_tool",
-            "server": "vantix",
-            "tool": "sync_session",
-            "input": {
-              "sessionId": "${session_id}",
-              "platform": "Codex",
-              "event": "start"
-            },
-            "timeout": 4
-          },
           {
             "type": "command",
             "command": "node \"${PLUGIN_ROOT}/hooks/context.mjs\"",
@@ -27,17 +16,6 @@
       {
         "hooks": [
           {
-            "type": "mcp_tool",
-            "server": "vantix",
-            "tool": "sync_session",
-            "input": {
-              "sessionId": "${session_id}",
-              "platform": "Codex",
-              "event": "prompt"
-            },
-            "timeout": 4
-          },
-          {
             "type": "command",
             "command": "node \"${PLUGIN_ROOT}/hooks/context.mjs\"",
             "timeout": 13
@@ -49,15 +27,9 @@
       {
         "hooks": [
           {
-            "type": "mcp_tool",
-            "server": "vantix",
-            "tool": "sync_session",
-            "input": {
-              "sessionId": "${session_id}",
-              "platform": "Codex",
-              "event": "pulse"
-            },
-            "timeout": 4
+            "type": "command",
+            "command": "node \"${PLUGIN_ROOT}/hooks/context.mjs\"",
+            "timeout": 13
           }
         ]
       }
@@ -66,15 +38,9 @@
       {
         "hooks": [
           {
-            "type": "mcp_tool",
-            "server": "vantix",
-            "tool": "sync_session",
-            "input": {
-              "sessionId": "${session_id}",
-              "platform": "Codex",
-              "event": "stop"
-            },
-            "timeout": 4
+            "type": "command",
+            "command": "node \"${PLUGIN_ROOT}/hooks/context.mjs\"",
+            "timeout": 13
           }
         ]
       }
@@ -83,16 +49,9 @@
       {
         "hooks": [
           {
-            "type": "mcp_tool",
-            "server": "vantix",
-            "tool": "sync_session",
-            "input": {
-              "sessionId": "${session_id}",
-              "platform": "Codex",
-              "event": "childStart",
-              "childId": "${agent_id}"
-            },
-            "timeout": 4
+            "type": "command",
+            "command": "node \"${PLUGIN_ROOT}/hooks/context.mjs\"",
+            "timeout": 13
           }
         ]
       }
@@ -101,16 +60,9 @@
       {
         "hooks": [
           {
-            "type": "mcp_tool",
-            "server": "vantix",
-            "tool": "sync_session",
-            "input": {
-              "sessionId": "${session_id}",
-              "platform": "Codex",
-              "event": "childStop",
-              "childId": "${agent_id}"
-            },
-            "timeout": 4
+            "type": "command",
+            "command": "node \"${PLUGIN_ROOT}/hooks/context.mjs\"",
+            "timeout": 13
           }
         ]
       }

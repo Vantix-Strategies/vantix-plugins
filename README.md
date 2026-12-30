@@ -31,7 +31,7 @@ Use the same OS user, Codex home and marketplace plugin on the same machine. Tes
 
 ## Automatic setup on each computer
 
-Use a Codex build with [plugin MCP tool hooks](https://learn.chatgpt.com/docs/hooks) and Node.js 22.13+ on PATH for the project helper. Release Hub with the sync tool first. Install or update to plugin 1.4.0 and restart Codex. No edits to the plugin cache, system hooks or config.toml are required.
+Use a Codex build with [plugin MCP tool hooks](https://learn.chatgpt.com/docs/hooks) and Node.js 22.13+ on PATH for the project helper. Release Hub with the sync tool first. Install or update to plugin 1.5.0 and restart Codex. No edits to the plugin cache, system hooks or config.toml are required.
 
 1. Review [the optional policy exception](setup/AGENTS.fragment.md) if your personal rules normally require approval for every write. Only install it if you authorize unattended metadata reporting. From a reviewed checkout of this repo, run the following in a terminal. These commands work in PowerShell and POSIX shells. The installer appends one marked section in CODEX_HOME/AGENTS.md (default ~/.codex/AGENTS.md). It never enables hooks or signs you in. Use the same CODEX_HOME as your client.
    ```sh
@@ -39,7 +39,7 @@ Use a Codex build with [plugin MCP tool hooks](https://learn.chatgpt.com/docs/ho
    node setup/agents.mjs install
    node setup/agents.mjs check
    ```
-2. Review the [hook definitions](plugins/vantix-hub/hooks/hooks.json) in Codex hook settings or /hooks and trust the Vantix Hub hooks only in environments where all new sessions can be shared. MCP hooks run without per-event confirmation. The account connection alone does not import chats. Do not install duplicate user-level hooks.
+2. Review the [hook definitions](plugins/vantix-hub/hooks/hooks.json) in Codex hook settings or /hooks and trust the Vantix Hub hooks only in environments where all new sessions can be shared. Command hooks require an explicit profile opt-in. Save `{"enabled":true,"shareTitles":true}` in `~/.codex/vantix-tracking.json` (or under CODEX_HOME). Omit shareTitles to disable titles. VANTIX_TRACKING_ENABLED and VANTIX_SHARE_TITLES override these flags individually (1 enables, 0 disables). The account connection alone does not import chats. Do not install duplicate user-level hooks.
 3. For private work, disable all Vantix hooks including any older project overlays **before opening a session**, or use a separate profile without the plugin. Asking in the first message is too late. Native hooks run independently of the model and cannot read a natural language opt-out. Pause an existing session in its Hub details to ignore further updates for it and its children. Requests can still arrive while paused. Resume there when ready.
 4. Verify with a non-sensitive test conversation after rollout. Check for one automatic row, submit a prompt, resume it and confirm the same row returns to idle. Check a second thread creates a separate row. Test pause and resume. This creates team-visible test history. For offline checks only run `node --test tests/sync.test.mjs tests/check-auth.test.mjs`.
 
@@ -49,7 +49,7 @@ The trusted startup and prompt hooks read explicit project membership for this t
 
 On a local Codex host the helper checks desktop thread assignments in CODEX_HOME/.codex-global-state.json and native project links in state_5.sqlite (read-only). These are version-dependent local formats. A missing record leaves the current assignment alone. An explicit projectless assignment clears the link. A session without a known project starts Unassigned. A later prompt can pick up a delayed assignment, move or rename. Directory names, Git origins and the selected sidebar project are never used.
 
-Keep the signed-in Codex CLI on PATH. The helper starts a short-lived local app-server with nested hooks disabled and a read-only ephemeral context to call sync_session directly through the configured vantix server. No model turn is submitted. It sends a hashed native ID and display name. Ensure the server is the trusted Vantix endpoint before enabling hooks. If the CLI is missing or unavailable, lifecycle registration can still succeed without a project. Check the host's hook logs and run the sign-in check above. The included Codex hooks apply to local Codex sessions only.
+Keep the signed-in Codex CLI on PATH. The helper starts a short-lived local app-server with nested hooks disabled and a read-only ephemeral context to call sync_session directly through the configured vantix server. No model turn is submitted. It sends a hashed native ID and display name. Ensure the server is the trusted Vantix endpoint before enabling hooks. If the CLI is missing or unavailable, automatic reporting is unavailable. Check the host's hook logs and run the sign-in check above. The included Codex hooks apply to local Codex sessions only.
 
 Hub scopes projects by authenticated owner, harness and native identity. Two harnesses can use the same display name. Names with slash, backslash, control characters or more than 120 characters are withheld. Subagents follow their parent.
 
@@ -57,11 +57,11 @@ Hub scopes projects by authenticated owner, harness and native identity. Two har
 
 Startup registers a session. Prompts retry registration and mark work active. Tool events refresh liveness, stop marks an active turn idle, and subagent events create and finish linked rows. A missing MCP connection at startup can delay registration until a later event. No offline queue or background polling runs on your computer. A quiet session may appear stale after three minutes. Activity categories and percentages require explicit milestone updates. Passing a stop event never asserts that work succeeded.
 
-The native templates send only platform, event and opaque host IDs. Hub derives account-scoped public IDs. The local helper reads the event in memory and passes only the private identifier into model context. Never put credentials or customer information in labels. The plugin does not upload transcripts. Disable hooks for manual tracking, then ask the client to call start_session once per conversation and retain its private key.
+The helper sends lifecycle metadata directly to the connected server. With title sharing enabled it reads host thread names or the latest matching title index entry on root events. Renames appear at the next event. Never opt in for sensitive conversations. The helper does not insert titles or sync requests into model instructions.
 
 ### Other clients
 
-[The adapter](setup/adapter.mjs) accepts a connected MCP client's callTool function and normalized lifecycle events. In a host you control, use a stable opaque session_id and hook_event_name (SessionStart, UserPromptSubmit, PostToolUse, Stop, SessionEnd, SubagentStart or SubagentStop). Include agent_id for child events. For root events supply project as { id, name } from the host, null for explicitly projectless, or omit it when unknown. Claude and other hosts must provide this metadata through their own integrations. Pass private: true to suppress an event. Gate every event on the user's preference. Do not combine this adapter with native hooks for the same thread.
+[The adapter](setup/adapter.mjs) accepts a connected MCP client's callTool function and normalized lifecycle events. In a host you control, use a stable opaque session_id and hook_event_name (SessionStart, UserPromptSubmit, PostToolUse, Stop, SessionEnd, SubagentStart or SubagentStop). Include agent_id for child events. For root events supply project as { id, name } from the host, null for explicitly projectless, or omit it when unknown. Claude and other hosts must provide this metadata through their own integrations. Pass private: true to suppress an event. Pass { enabled: true, shareTitles: true } only with user consent. Supply thread_name on root events including ThreadRenamed or ConversationRenamed. Do not combine this adapter with native hooks for the same thread.
 
 ```js
 import { syncEvent } from "./setup/adapter.mjs";
