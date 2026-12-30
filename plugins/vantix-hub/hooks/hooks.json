@@ -1,0 +1,114 @@
+{
+  "description": "Share team-visible session activity with Vantix Hub. Disable before private work.",
+  "hooks": {
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "type": "mcp_tool",
+            "server": "vantix",
+            "tool": "sync_session",
+            "input": {
+              "sessionId": "${session_id}",
+              "platform": "Codex",
+              "event": "start"
+            },
+            "timeout": 4
+          },
+          {
+            "type": "command",
+            "command": "node \"${PLUGIN_ROOT}/hooks/context.mjs\"",
+            "timeout": 3
+          }
+        ]
+      }
+    ],
+    "UserPromptSubmit": [
+      {
+        "hooks": [
+          {
+            "type": "mcp_tool",
+            "server": "vantix",
+            "tool": "sync_session",
+            "input": {
+              "sessionId": "${session_id}",
+              "platform": "Codex",
+              "event": "prompt"
+            },
+            "timeout": 4
+          }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "hooks": [
+          {
+            "type": "mcp_tool",
+            "server": "vantix",
+            "tool": "sync_session",
+            "input": {
+              "sessionId": "${session_id}",
+              "platform": "Codex",
+              "event": "pulse"
+            },
+            "timeout": 4
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "mcp_tool",
+            "server": "vantix",
+            "tool": "sync_session",
+            "input": {
+              "sessionId": "${session_id}",
+              "platform": "Codex",
+              "event": "stop"
+            },
+            "timeout": 4
+          }
+        ]
+      }
+    ],
+    "SubagentStart": [
+      {
+        "hooks": [
+          {
+            "type": "mcp_tool",
+            "server": "vantix",
+            "tool": "sync_session",
+            "input": {
+              "sessionId": "${session_id}",
+              "platform": "Codex",
+              "event": "childStart",
+              "childId": "${agent_id}"
+            },
+            "timeout": 4
+          }
+        ]
+      }
+    ],
+    "SubagentStop": [
+      {
+        "hooks": [
+          {
+            "type": "mcp_tool",
+            "server": "vantix",
+            "tool": "sync_session",
+            "input": {
+              "sessionId": "${session_id}",
+              "platform": "Codex",
+              "event": "childStop",
+              "childId": "${agent_id}"
+            },
+            "timeout": 4
+          }
+        ]
+      }
+    ]
+  }
+}
