@@ -20,6 +20,15 @@ Choose **Add marketplace**, select **Vantix Strategies**, then install **Vantix 
 2. Check that the account exposes `sync_session` and that `list_agents` returns a null agentId. Reconnect legacy grants. You need an invited writer account with report_status and heartbeat scopes.
 3. Choose automatic or manual reporting below. Reports are visible to your team at [Workspace → Agents](https://app.vantixstrategies.com/workspace).
 
+## Share an existing desktop sign-in with the CLI
+
+Use the same OS user, Codex home and marketplace plugin on the same machine. Tested on macOS with the desktop-bundled CLI 0.180.0-alpha.5.1. Other builds may lack this feature or use a different credential store. This does not transfer grants between machines or authenticate ChatGPT web.
+
+1. With Node 22+ and Codex on PATH, run `node setup/check-auth.mjs` from this checkout. It checks the feature, plugin endpoint and OAuth status without printing credentials. Exit 0 means recognized, 1 means setup needs attention, 2 means inspection failed.
+2. If disabled, compare `codex mcp list` with `codex mcp list --enable secret_auth_storage` locally. Keep output private. Compare other servers too. If the temporary setting recognizes Vantix and preserves other connections, enable it globally with `codex features enable secret_auth_storage`. This affects other clients using the same configuration. Restart affected clients, rerun the check and compare server status again.
+3. In an interactive CLI session ask Vantix to call list_agents and report only whether agentId is null. Approve the read if prompted. The setup check verifies discovery only. A noninteractive exec can register through trusted hooks while rejecting model tool calls that require confirmation. In that case project milestones may stay Unassigned. Use the trusted project overlay below for deterministic assignment.
+4. If recognition fails, verify the OS account, CODEX_HOME, CLI version, credential store policy and endpoint. Do not copy token files or start another login to troubleshoot. If you changed the flag from disabled, restore that behavior with `codex features disable secret_auth_storage` and restart.
+
 ## Automatic setup on each computer
 
 Use a Codex build with [plugin MCP tool hooks](https://learn.chatgpt.com/docs/hooks) and Node.js 22+ on PATH for the project helper. Release Hub with the sync tool first. Install or update to plugin 1.2.0 and restart Codex. No edits to the plugin cache, system hooks or config.toml are required.
@@ -32,7 +41,7 @@ Use a Codex build with [plugin MCP tool hooks](https://learn.chatgpt.com/docs/ho
    ```
 2. Review the [hook definitions](plugins/vantix-hub/hooks/hooks.json) in Codex hook settings or /hooks and trust the Vantix Hub hooks only in environments where all new sessions can be shared. MCP hooks run without per-event confirmation. The account connection alone does not import chats. Do not install duplicate user-level hooks.
 3. For private work, disable all Vantix hooks including project overlays **before opening a session**, or use a separate profile without the plugin. Asking in the first message is too late. Native hooks run independently of the model and cannot read a natural language opt-out. Pause an existing session in its Hub details to ignore further updates for it and its children. Requests can still arrive while paused. Resume there when ready.
-4. Verify with a non-sensitive test conversation after rollout. Check for one automatic row, submit a prompt, resume it and confirm the same row returns to idle. Check a second thread creates a separate row. Test pause and resume. This creates team-visible test history. For offline checks only run `node --test tests/sync.test.mjs`.
+4. Verify with a non-sensitive test conversation after rollout. Check for one automatic row, submit a prompt, resume it and confirm the same row returns to idle. Check a second thread creates a separate row. Test pause and resume. This creates team-visible test history. For offline checks only run `node --test tests`.
 
 ### Projects
 
