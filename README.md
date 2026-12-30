@@ -41,7 +41,7 @@ Use a Codex build with [plugin MCP tool hooks](https://learn.chatgpt.com/docs/ho
    ```
 2. Review the [hook definitions](plugins/vantix-hub/hooks/hooks.json) in Codex hook settings or /hooks and trust the Vantix Hub hooks only in environments where all new sessions can be shared. MCP hooks run without per-event confirmation. The account connection alone does not import chats. Do not install duplicate user-level hooks.
 3. For private work, disable all Vantix hooks including project overlays **before opening a session**, or use a separate profile without the plugin. Asking in the first message is too late. Native hooks run independently of the model and cannot read a natural language opt-out. Pause an existing session in its Hub details to ignore further updates for it and its children. Requests can still arrive while paused. Resume there when ready.
-4. Verify with a non-sensitive test conversation after rollout. Check for one automatic row, submit a prompt, resume it and confirm the same row returns to idle. Check a second thread creates a separate row. Test pause and resume. This creates team-visible test history. For offline checks only run `node --test tests`.
+4. Verify with a non-sensitive test conversation after rollout. Check for one automatic row, submit a prompt, resume it and confirm the same row returns to idle. Check a second thread creates a separate row. Test pause and resume. This creates team-visible test history. For offline checks only run `node --test tests/sync.test.mjs tests/check-auth.test.mjs`.
 
 ### Projects
 
