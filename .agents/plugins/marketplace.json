@@ -1,0 +1,12 @@
+{
+  "name": "vantix-strategies",
+  "interface": { "displayName": "Vantix Strategies" },
+  "plugins": [
+    {
+      "name": "vantix-hub",
+      "source": { "source": "local", "path": "./plugins/vantix-hub" },
+      "policy": { "installation": "AVAILABLE", "authentication": "ON_INSTALL" },
+      "category": "Productivity"
+    }
+  ]
+}

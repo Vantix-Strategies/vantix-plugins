@@ -1,0 +1,13 @@
+{
+  "mcpServers": {
+    "vantix": {
+      "url": "https://app.vantixstrategies.com/api/mcp",
+      "scopes": [
+        "list_agents",
+        "report_status",
+        "heartbeat",
+        "read_updates"
+      ]
+    }
+  }
+}
