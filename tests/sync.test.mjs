@@ -5,6 +5,7 @@ import { mkdtempSync, readFileSync, writeFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { membership, nativeProject } from "../plugins/vantix-hub/hooks/project.mjs";
+import { payload } from "../plugins/vantix-hub/hooks/event.mjs";
 import { syncEvent } from "../setup/adapter.mjs";
 
 const root = resolve("plugins/vantix-hub");
@@ -94,4 +95,29 @@ test("external host keeps project identity on rename and distinguishes missing a
   assert.equal((await send(null)).projectState, "none");
   assert.equal((await send(undefined)).projectState, undefined);
   assert.equal((await send({ id:"x", name:"/private" })).projectState, undefined);
+});
+
+test("Desktop follows delayed titles and renames without changing the harness or leaking prompt text", async t => {
+  const home = mkdtempSync(join(tmpdir(), "title-"));
+  t.after(() => rmSync(home, { recursive: true }));
+  const send = (fields = {}, options = {}) => payload("Codex", { ...input, ...fields },
+    { enabled: true, home, shareTitles: true, originator: "Codex Desktop", ...options });
+  const first = await send();
+  assert.equal(first.platform, "Codex");
+  assert.equal(first.source, "Desktop");
+  assert.equal(first.title, undefined);
+  assert.equal(JSON.stringify(first).includes("secret"), false);
+  const index = join(home, "session_index.jsonl");
+  const row = name => JSON.stringify({ id: input.session_id, thread_name: name });
+  writeFileSync(index, row("Plan UI/UX work"));
+  assert.equal((await send({ thread_name: "New chat" })).title, "Plan UI/UX work");
+  writeFileSync(index, [row("Plan UI/UX work"), row("Review dashboard filters"), "{"].join("\n"));
+  assert.equal((await send({ hook_event_name: "Stop" })).title, "Review dashboard filters");
+  assert.equal((await send({ sensitive: true })).title, undefined);
+  assert.equal((await send({}, { shareTitles: false })).title, undefined);
+  assert.equal((await send({}, { originator: "terminal" })).source, undefined);
+  assert.equal((await send({}, { originator: "Codex Cloud" })).source, "Cloud");
+  for (const thread_name of ["https://private.test", "/Users/name/file", "File ~/private", "API key xyz"])
+    assert.equal((await send({ thread_name })).title, undefined);
+  assert.equal(await send({ private: true }), undefined);
 });

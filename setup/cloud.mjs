@@ -5,10 +5,16 @@ import { checkDiscovery } from "./check-discovery.mjs";
 const read = path => readFileSync(new URL(path, import.meta.url), "utf8");
 const server = JSON.parse(read("../plugins/vantix-hub/.mcp.json")).mcpServers.vantix;
 export const rule = read("./cloud-instructions.txt").trim();
+const previousRule = read("./cloud-v1.txt").trim();
 const scopes = ["agents:read", "projects:read", "updates:read", "sessions:write", "sessions:heartbeat"];
 
 export function compose(existing, mode, block = rule) {
-  const begin = "[Vantix Cloud tracking v1]";
+  // Only upgrade a byte-for-byte match. Preserve every surrounding personal rule.
+  if (block === rule && existing.includes(previousRule)) {
+    if (mode === "remove") return compose(existing, mode, previousRule);
+    existing = existing.replace(previousRule, rule);
+  }
+  const begin = block === rule ? "[Vantix Cloud tracking v2]" : "[Vantix Cloud tracking v1]";
   const end = "[/Vantix Cloud tracking]";
   if (!block.startsWith(begin) || !block.endsWith(end) || !["enable", "remove"].includes(mode))
     throw Error("Expected enable or remove and a complete tracking rule");

@@ -37,7 +37,10 @@ export async function nativeProject(home, id) {
 // Read only the host's title index. Never fall back to prompt or transcript text.
 export function threadTitle(input, home) {
   if (typeof input.session_id !== "string" || !/^[a-zA-Z0-9_-]{1,128}$/.test(input.session_id)) return;
-  let name = input.thread_name ?? input.conversation_title ?? (home ? undefined : input.title);
+  const placeholder = value => typeof value !== "string" || !value.trim() ||
+    /^(new chat|new thread|untitled conversation|session [a-f0-9-]+)$/i.test(value.trim());
+  let name = [input.thread_name, input.conversation_title, input.thread_title, home ? undefined : input.title]
+    .find(value => !placeholder(value));
   if (name === undefined && home) {
     try {
       const file = join(home, "session_index.jsonl");
@@ -54,7 +57,7 @@ export function threadTitle(input, home) {
       }
     } catch { return; }
   }
-  if (typeof name !== "string" || !name.trim() || /^(new chat|new thread|session [a-f0-9-]+)$/i.test(name.trim()) ||
-      /https?:\/\/|[\\/]|\S+@\S+|\b(password|secret|token|api[ _-]?key|bearer|sk-|ghp_)/i.test(name) || /[\p{Cc}\p{Cf}]/u.test(name)) return;
+  if (placeholder(name) ||
+      /https?:\/\/|\\|(?:^|\s)(?:~|\.{0,2})\/|[\w.-]+\/[\w.-]+\/|\S+@\S+|\b(password|secret|token|api[ _-]?key|bearer|sk-|ghp_)/i.test(name) || /[\p{Cc}\p{Cf}]/u.test(name)) return;
   return name.trim().slice(0, 80).toWellFormed();
 }

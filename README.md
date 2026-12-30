@@ -14,7 +14,7 @@ Open **Plugins → Add plugin marketplace** and enter these values.
 
 Choose **Add marketplace**, select **Vantix Strategies**, then install **Vantix Hub**. If this source already appears in Plugins, you can select it directly.
 
-## Connect Vantix Hub 2.0.0
+## Connect Vantix Hub 2.1.0
 
 Refresh the marketplace and update the plugin on each native host. Restart Codex and reconnect with your invited Google account. Grants issued before the OAuth registry cutover require a new sign-in. Never copy tokens between machines. A public marketplace installation grants no access to Hub data.
 
@@ -66,7 +66,7 @@ Review individual requests for `start_session`, `report_status` and `heartbeat`.
 
 The app permission and the chat permission are separate controls. **Allow all tools** applies to every tool the connected account can access, including future tools covered by its grants. It did not eliminate cloud prompts in testing. To remove an app override, open **Settings → Plugins → Vantix Hub MCP → Permission** and choose the option marked **Default**. Leave global settings and unrestricted file or internet access unchanged.
 
-Reports use a generic title and Unassigned project. Reporting depends on the model following instructions during active turns. Short tasks can be skipped. There is no background timer, guaranteed stop event or offline reporting.
+Cloud uses the team-safe chat title when available and otherwise generates a short task label. Names appear in the team roster beside Codex Cloud. A visible rename is sent on the next report using the same private session key. Refresh the MCP tools after Hub migration 007 and the matching server release. Re-run `node setup/cloud.mjs enable --stdin` with your existing instructions to upgrade the original unedited block, then review and save the output. The helper never uploads instructions. Reporting depends on the model following instructions during active turns. Short tasks can be skipped. There is no background timer, guaranteed stop event or offline reporting.
 
 To pause, say “pause Vantix tracking” before work. To disable across new chats remove the marked block and save. `node setup/cloud.mjs remove --stdin` can remove the exact block from piped settings offline. Pause existing chats separately. Removing instructions leaves prior Hub reports intact.
 
@@ -103,6 +103,8 @@ Hub scopes projects by authenticated owner, harness and native identity. Two har
 ### Events and privacy
 
 Startup registers a session. Prompts retry registration and mark work active. Tool events refresh liveness, stop marks an active turn idle, and subagent events create and finish linked rows. A missing MCP connection at startup can delay registration until a later event. No offline queue or background polling runs on your computer. A quiet session may appear stale after three minutes. Activity categories and percentages require explicit milestone updates. Passing a stop event never asserts that work succeeded.
+
+Desktop reports its host separately when Codex identifies itself as Codex Desktop. CLI and unidentified hosts keep an unknown source. Hub must support the source field before installing this version. Review the title exception in setup/AGENTS.fragment.md when upgrading from generic-only rules.
 
 The helper sends lifecycle metadata directly to the connected server. With title sharing enabled it reads host thread names or the latest matching title index entry on root events. Renames appear at the next event. Never opt in for sensitive conversations. The helper does not insert titles or sync requests into model instructions.
 

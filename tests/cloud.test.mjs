@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { compose, prepare, rule } from "../setup/cloud.mjs";
@@ -25,4 +26,16 @@ test("cloud rule uses account sessions, per-turn liveness and privacy exclusions
   for (const word of ["Every Codex Cloud turn", "short calculations", "Before solving", "Before final reply", "agentId is null", "start_session once", "sessionKey", "report_status", "heartbeat",
     "operationId", "private", "paused", "team-visible", "Never bypass approvals"]) assert.ok(rule.includes(word));
   assert.doesNotMatch(rule, /sync_session|send_message|read_inbox/);
+});
+
+test("only the exact legacy cloud policy upgrades; descriptive fallback and rename stay in one chat", () => {
+  const previous = readFileSync("setup/cloud-v1.txt", "utf8").trim();
+  assert.equal(compose("Personal rules\n\n" + previous, "enable"), "Personal rules\n\n" + rule);
+  assert.equal(compose("Personal rules\n\n" + previous, "remove"), "Personal rules");
+  assert.throws(() => compose(previous.replace("Cloud session", "custom"), "enable"));
+  assert.throws(() => compose(previous + rule, "enable"));
+  assert.match(rule, /actual visible chat title/);
+  assert.match(rule, /descriptive 3-7 word/);
+  assert.match(rule, /rename.*title in report_status/);
+  assert.doesNotMatch(rule, /with name "Cloud session"/);
 });

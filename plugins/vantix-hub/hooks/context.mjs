@@ -18,6 +18,7 @@ async function main() {
   if (!enabled("VANTIX_TRACKING_ENABLED", settings?.enabled)) return;
   const args = await payload("Codex", JSON.parse(readFileSync(0, "utf8")), {
     enabled: true,
+    originator: process.env.CODEX_INTERNAL_ORIGINATOR_OVERRIDE,
     shareTitles: enabled("VANTIX_SHARE_TITLES", settings?.shareTitles),
     home,
   });
