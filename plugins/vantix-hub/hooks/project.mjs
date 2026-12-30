@@ -34,6 +34,37 @@ export async function nativeProject(home, id) {
   } catch { return undefined; }
 }
 
+// Lifecycle hooks also fire for short-lived internal model turns. Require
+// persisted Desktop metadata before the first (or any later) Hub write.
+// Never select the database title: it can contain the original prompt.
+export async function savedDesktopChat(home, id) {
+  if (!home) return false;
+  try {
+    const { DatabaseSync } = await import("node:sqlite");
+    const db = new DatabaseSync(join(home, "state_5.sqlite"), { readOnly: true });
+    try {
+      const row = db.prepare("SELECT source, archived FROM threads WHERE id = ?").get(id);
+      if (row) return row.source === "vscode" && row.archived === 0;
+    } finally { db.close(); }
+  } catch { /* A host without the supported SQLite layout can still have an index. */ }
+  return !!indexedThread(home, id);
+}
+
+function indexedThread(home, id) {
+  try {
+    const file = join(home, "session_index.jsonl");
+    const stat = lstatSync(file);
+    if (!stat.isFile() || stat.size > 8 * 1024 * 1024) return;
+    for (const line of readFileSync(file, "utf8").split("\n").reverse()) {
+      if (!line.includes(id)) continue;
+      try {
+        const entry = JSON.parse(line);
+        if (entry.id === id) return entry;
+      } catch { /* Ignore incomplete entries. */ }
+    }
+  } catch { return; }
+}
+
 // Read only the host's title index. Never fall back to prompt or transcript text.
 export function threadTitle(input, home) {
   if (typeof input.session_id !== "string" || !/^[a-zA-Z0-9_-]{1,128}$/.test(input.session_id)) return;
@@ -41,22 +72,7 @@ export function threadTitle(input, home) {
     /^(new chat|new thread|untitled conversation|session [a-f0-9-]+)$/i.test(value.trim());
   let name = [input.thread_name, input.conversation_title, input.thread_title, home ? undefined : input.title]
     .find(value => !placeholder(value));
-  if (name === undefined && home) {
-    try {
-      const file = join(home, "session_index.jsonl");
-      const stat = lstatSync(file);
-      if (!stat.isFile() || stat.size > 8 * 1024 * 1024) return;
-      for (const line of readFileSync(file, "utf8").split("\n").reverse()) {
-        if (!line.includes(input.session_id)) continue;
-        try {
-          const entry = JSON.parse(line);
-          if (entry.id !== input.session_id) continue;
-          name = entry.thread_name;
-          break;
-        } catch { /* Ignore incomplete entries. */ }
-      }
-    } catch { return; }
-  }
+  if (name === undefined && home) name = indexedThread(home, input.session_id)?.thread_name;
   if (placeholder(name) ||
       /https?:\/\/|\\|(?:^|\s)(?:~|\.{0,2})\/|[\w.-]+\/[\w.-]+\/|\S+@\S+|\b(password|secret|token|api[ _-]?key|bearer|sk-|ghp_)/i.test(name) || /[\p{Cc}\p{Cf}]/u.test(name)) return;
   return name.trim().slice(0, 80).toWellFormed();

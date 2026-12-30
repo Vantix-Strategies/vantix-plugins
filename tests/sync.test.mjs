@@ -102,6 +102,8 @@ test("Desktop follows delayed titles and renames without changing the harness or
   t.after(() => rmSync(home, { recursive: true }));
   const send = (fields = {}, options = {}) => payload("Codex", { ...input, ...fields },
     { enabled: true, home, shareTitles: true, originator: "Codex Desktop", ...options });
+  // The native chat is already saved, but its title has not been generated.
+  writeFileSync(join(home, "session_index.jsonl"), JSON.stringify({ id: input.session_id, thread_name: "New chat" }));
   const first = await send();
   assert.equal(first.platform, "Codex");
   assert.equal(first.source, "Desktop");

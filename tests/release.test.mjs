@@ -14,11 +14,11 @@ test("the Vantix Strategies marketplace resolves v2 with only the five approved 
   const root = entry.source.path;
   const plugin = read(root + "/.codex-plugin/plugin.json");
   assert.equal(plugin.name, entry.name);
-  assert.equal(plugin.version, "2.1.1");
+  assert.equal(plugin.version, "2.1.2");
   assert.deepEqual(read(root + "/" + plugin.mcpServers), {
     mcpServers: { vantix: { url: origin + "/api/mcp", scopes } },
   });
-  assert.match(readFileSync(root + "/hooks/bridge.mjs", "utf8"), /version: "2\.1\.1"/);
+  assert.match(readFileSync(root + "/hooks/bridge.mjs", "utf8"), /version: "2\.1\.2"/);
   assert.match(readFileSync(root + "/" + plugin.skills + "/hub-status/SKILL.md", "utf8"), /list_projects/);
 });
 

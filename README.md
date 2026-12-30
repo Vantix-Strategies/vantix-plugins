@@ -14,7 +14,7 @@ Open **Plugins → Add plugin marketplace** and enter these values.
 
 Choose **Add marketplace**, select **Vantix Strategies**, then install **Vantix Hub**. If this source already appears in Plugins, you can select it directly.
 
-## Connect Vantix Hub 2.1.1
+## Connect Vantix Hub 2.1.2
 
 Refresh the marketplace and update the plugin on each native host. Restart Codex and reconnect with your invited Google account. Grants issued before the OAuth registry cutover require a new sign-in. Never copy tokens between machines. A public marketplace installation grants no access to Hub data.
 
@@ -108,7 +108,11 @@ Hub scopes projects by authenticated owner, harness and native identity. Two har
 
 ### Events and privacy
 
-Startup registers a session. Prompts retry registration and mark work active. Tool events refresh liveness, stop marks an active turn idle, and subagent events create and finish linked rows. A missing MCP connection at startup can delay registration until a later event. No offline queue or background polling runs on your computer. A quiet session may appear stale after three minutes. Activity categories and percentages require explicit milestone updates. Passing a stop event never asserts that work succeeded.
+For other hosts startup registers a session. Prompts retry registration and mark work active. Tool events refresh liveness, stop marks an active turn idle, and subagent events create and finish linked rows. A missing MCP connection at startup can delay registration until a later event. No offline queue or background polling runs on your computer. A quiet session may appear stale after three minutes. Activity categories and percentages require explicit milestone updates. Passing a stop event never asserts that work succeeded.
+
+**Codex Desktop 2.1.2:** One saved chat has one root row. Startup, prompts and tool events require a matching active Desktop thread in the local Codex database or a saved title-index record when the database cannot identify the chat. Transient turns, explicit ephemeral events and child lifecycle events do not create Desktop rows. A newly opened chat can first appear on its first prompt or at the first response. Existing timestamped rows are left alone. Source detection requires the Desktop originator.
+
+With title sharing enabled, the first response's Stop hook rechecks the native index for a late title for up to 1.5 seconds before sending one update. Missing, private or filtered titles never fall back to prompt or transcript text. If Codex supplies a title later than that window, the next eligible event can still pick it up. Refresh the marketplace, update the plugin and review updated hooks before testing in a new Local chat.
 
 Desktop reports its host separately when Codex identifies itself as Codex Desktop. CLI and unidentified hosts keep an unknown source. Hub must support the source field before installing this version. Review the title exception in setup/AGENTS.fragment.md when upgrading from generic-only rules.
 
