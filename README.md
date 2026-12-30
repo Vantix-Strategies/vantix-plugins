@@ -45,14 +45,28 @@ codex mcp login vantix --no-browser --oauth-client-registration dcr --scopes age
 
 ### ChatGPT and Codex Cloud
 
-Each person connects once and opts in once for their Codex Cloud account. New cloud chats then request tracking across environments without per-repository scripts, tokens or tracking prompts.
+Connect once per account and opt in to automatic tracking requests across cloud environments. **New chats can still require approval before Hub records anything.** No per-repository script or shared token is required.
 
 1. Run `node setup/cloud.mjs enable` from this checkout. It checks public Hub OAuth discovery and the five permissions, then prints the [tracking rule](setup/cloud-instructions.txt). Only the instructions go to standard output. On macOS use `node setup/cloud.mjs enable | pbcopy` to copy them.
 2. In [Plugins](https://chatgpt.com/plugins) use **Add → Add custom MCP server** unless already connected. Name it **Vantix Hub MCP**, enter `https://app.vantixstrategies.com/api/mcp`, choose OAuth with CIMD and select only the five permissions above. Clear all messaging scopes. Review the consent page and sign in yourself. A skills-only plugin cannot supply the connection.
 3. Review the team-visible reporting rule. Append it under **Settings → Personalization → Custom instructions → Codex**, preserving existing rules, then save. To combine locally with existing instructions, pipe them to `node setup/cloud.mjs enable --stdin`. Never enter secrets. No instructions are uploaded by this command.
-4. Start a fresh cloud chat without mentioning tracking. Ask for a calculation. In Hub's Agents view check for one new Cloud session, a working report, a heartbeat and a completed report. Continue the same chat to check reuse. Repeat in each environment. A successful project lookup alone does not verify writes.
+4. Test each environment using the steps below before relying on automatic reporting.
 
-Reports use a generic title and Unassigned project. This relies on the model following the saved instructions and having access to the connected app. It is best effort during active turns. No background timer, guaranteed stop event or offline reporting is available. Short tasks can skip tracking. Verify the actual Hub record before relying on it. When ChatGPT asks for tool permission, review each request. Fresh chats asked again in our cloud tests even after **Always allow** was selected. To reduce prompts within a chat, review the individual tool request and use that option only for `start_session`, `report_status` and `heartbeat`. Otherwise approve individual requests. If the app isn't available automatically, select Vantix Hub MCP and check the connection. Never enable broad permissions to work around a prompt.
+#### Check whether a chat can report without approval
+
+Start a fresh chat in the target environment. Ask for a simple calculation without mentioning Hub or selecting a plugin. Watch for tool requests and check [Hub → Agents](https://app.vantixstrategies.com/workspace).
+
+- **Unattended success** requires one new Cloud session, a working report, a heartbeat timestamp and a completed report without approving any call. Check the same chat again for session reuse. Repeat in another fresh chat to test whether approvals persist.
+- **Approval required** means the chat requested a tool but paused. In three cloud environments, the app-specific **Allow all tools** setting was active and the chat used **Ask for approval**. Every fresh chat paused at `start_session`. The earlier **Always allow** choices did not carry over. A successful read or a manually approved write does not verify unattended tracking.
+- **No tool request** can mean the chat skipped the instructions. Check that the saved Codex instructions are present and the Vantix Hub MCP app is connected. Run the access checks below.
+
+#### Handle permissions safely
+
+Review individual requests for `start_session`, `report_status` and `heartbeat`. Approving a request lets that operation proceed. **Always allow** may reduce repeat requests within the same chat. Keep messaging scopes off.
+
+The app permission and the chat permission are separate controls. **Allow all tools** applies to every tool the connected account can access, including future tools covered by its grants. It did not eliminate cloud prompts in testing. To remove an app override, open **Settings → Plugins → Vantix Hub MCP → Permission** and choose the option marked **Default**. Leave global settings and unrestricted file or internet access unchanged.
+
+Reports use a generic title and Unassigned project. Reporting depends on the model following instructions during active turns. Short tasks can be skipped. There is no background timer, guaranteed stop event or offline reporting.
 
 To pause, say “pause Vantix tracking” before work. To disable across new chats remove the marked block and save. `node setup/cloud.mjs remove --stdin` can remove the exact block from piped settings offline. Pause existing chats separately. Removing instructions leaves prior Hub reports intact.
 
