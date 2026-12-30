@@ -1,6 +1,6 @@
 {
   "name": "vantix-hub",
-  "version": "2.1.0",
+  "version": "2.1.1",
   "description": "Connect to Vantix Hub with OAuth, view team projects and agents, and report progress from Codex.",
   "interface": {
     "displayName": "Vantix Hub",
