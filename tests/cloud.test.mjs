@@ -22,7 +22,7 @@ test("require discovery on enable and allow offline removal", async () => {
 });
 test("cloud rule uses account sessions, per-turn liveness and privacy exclusions", () => {
   assert.ok(rule.length <= 1500);
-  for (const word of ["agentId is null", "start_session once", "sessionKey", "report_status", "heartbeat",
+  for (const word of ["Every Codex Cloud turn", "short calculations", "Before solving", "Before final reply", "agentId is null", "start_session once", "sessionKey", "report_status", "heartbeat",
     "operationId", "private", "paused", "team-visible", "Never bypass approvals"]) assert.ok(rule.includes(word));
   assert.doesNotMatch(rule, /sync_session|send_message|read_inbox/);
 });
