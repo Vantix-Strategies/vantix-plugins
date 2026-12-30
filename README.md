@@ -45,9 +45,16 @@ codex mcp login vantix --no-browser --oauth-client-registration dcr --scopes age
 
 ### ChatGPT and Codex Cloud
 
-Use **Plugins → Add → Add custom MCP server** where available in your workspace. Enter `https://app.vantixstrategies.com/api/mcp`, select OAuth and Dynamic Client Registration, and review the default scopes. Deselect every `messages:*` permission. For read-only use, also omit both session permissions. Connect the private integration in the workspace used by the cloud task. Check tool availability in a new chat in each target environment.
+Each person connects once and opts in once for their Codex Cloud account. New cloud chats then request tracking across environments without per-repository scripts, tokens or tracking prompts.
 
-The hosted connection does not install the native hooks or this repository’s skill. Without trusted host events, explicitly request tracking in each chat. A hosted client can use `start_session` once, then `report_status` and `heartbeat` with the returned private session key. Keep the key in that session. Tracking is best-effort during active turns.
+1. Run `node setup/cloud.mjs enable` from this checkout. It checks public Hub OAuth discovery and the five permissions, then prints the [tracking rule](setup/cloud-instructions.txt). Only the instructions go to standard output. On macOS use `node setup/cloud.mjs enable | pbcopy` to copy them.
+2. In [Plugins](https://chatgpt.com/plugins) use **Add → Add custom MCP server** unless already connected. Name it **Vantix Hub MCP**, enter `https://app.vantixstrategies.com/api/mcp`, choose OAuth with CIMD and select only the five permissions above. Clear all messaging scopes. Review the consent page and sign in yourself. A skills-only plugin cannot supply the connection.
+3. Review the team-visible reporting rule. Append it under **Settings → Personalization → Custom instructions → Codex**, preserving existing rules, then save. To combine locally with existing instructions, pipe them to `node setup/cloud.mjs enable --stdin`. Never enter secrets. No instructions are uploaded by this command.
+4. Start a fresh cloud chat without mentioning tracking. Ask for a calculation. In Hub's Agents view check for one new Cloud session, a working report, a heartbeat and a completed report. Continue the same chat to check reuse. Repeat in each environment. A successful project lookup alone does not verify writes.
+
+Reports use a generic title and Unassigned project. This relies on the model following the saved instructions and having access to the connected app. It is best effort during active turns. No background timer, guaranteed stop event or offline reporting is available. Respect any tool approval prompts. If the app isn't available automatically, select Vantix Hub MCP and check the connection. Never enable broad permissions to work around a prompt.
+
+To pause, say “pause Vantix tracking” before work. To disable across new chats remove the marked block and save. `node setup/cloud.mjs remove --stdin` can remove the exact block from piped settings offline. Pause existing chats separately. Removing instructions leaves prior Hub reports intact.
 
 ### Verify access
 
