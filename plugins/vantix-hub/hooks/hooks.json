@@ -1,5 +1,5 @@
 {
-  "description": "Share team-visible session activity with Vantix Hub. Disable before private work.",
+  "description": "Share chat titles and team-visible session activity with Vantix Hub. Disable before private work.",
   "hooks": {
     "SessionStart": [
       {
@@ -36,6 +36,11 @@
               "event": "prompt"
             },
             "timeout": 4
+          },
+          {
+            "type": "command",
+            "command": "node \"${PLUGIN_ROOT}/hooks/context.mjs\"",
+            "timeout": 3
           }
         ]
       }

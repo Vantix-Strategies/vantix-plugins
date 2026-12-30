@@ -14,6 +14,17 @@ Open **Plugins → Add plugin marketplace** and enter these values.
 
 Choose **Add marketplace**, select **Vantix Strategies**, then install **Vantix Hub**. If this source already appears in Plugins, you can select it directly.
 
+## Update an existing installation
+
+After the marketplace update reaches main and Hub supports titles, refresh the Vantix Strategies marketplace and update Vantix Hub to **1.3.0** on each computer. You can install over 1.2.0. With a recent Codex CLI using the same profile and Git marketplace, run
+
+```sh
+codex plugin marketplace upgrade vantix-strategies
+codex plugin add vantix-hub@vantix-strategies
+```
+
+Restart Codex, review the changed hooks and trust them only if you authorize sharing team-safe chat titles. Start a new test chat. Existing policies allowing only generic names still apply. Keep titles generic or explicitly authorize team-safe titles in your own reporting rules.
+
 ## Connect your account
 
 1. Choose Connect in Codex. Sign in with an invited Google account on the same computer and review permissions. You can connect even if your roster is empty.
@@ -22,7 +33,7 @@ Choose **Add marketplace**, select **Vantix Strategies**, then install **Vantix 
 
 ## Automatic setup on each computer
 
-Use a Codex build with [plugin MCP tool hooks](https://learn.chatgpt.com/docs/hooks) and Node.js 22+ on PATH for the project helper. Release Hub with the sync tool first. Install or update to plugin 1.2.0 and restart Codex. No edits to the plugin cache, system hooks or config.toml are required.
+Use a Codex build with [plugin MCP tool hooks](https://learn.chatgpt.com/docs/hooks) and Node.js 22+ on PATH for the project helper. Release Hub with the sync tool first. Install or update to plugin 1.3.0 and restart Codex. No edits to the plugin cache, system hooks or config.toml are required.
 
 1. Review [the optional policy exception](setup/AGENTS.fragment.md) if your personal rules normally require approval for every write. Only install it if you authorize unattended metadata reporting. From a reviewed checkout of this repo, run the following in a terminal. These commands work in PowerShell and POSIX shells. The installer appends one marked section in CODEX_HOME/AGENTS.md (default ~/.codex/AGENTS.md). It never enables hooks or signs you in. Use the same CODEX_HOME as your client.
    ```sh
@@ -32,7 +43,7 @@ Use a Codex build with [plugin MCP tool hooks](https://learn.chatgpt.com/docs/ho
    ```
 2. Review the [hook definitions](plugins/vantix-hub/hooks/hooks.json) in Codex hook settings or /hooks and trust the Vantix Hub hooks only in environments where all new sessions can be shared. MCP hooks run without per-event confirmation. The account connection alone does not import chats. Do not install duplicate user-level hooks.
 3. For private work, disable all Vantix hooks including project overlays **before opening a session**, or use a separate profile without the plugin. Asking in the first message is too late. Native hooks run independently of the model and cannot read a natural language opt-out. Pause an existing session in its Hub details to ignore further updates for it and its children. Requests can still arrive while paused. Resume there when ready.
-4. Verify with a non-sensitive test conversation after rollout. Check for one automatic row, submit a prompt, resume it and confirm the same row returns to idle. Check a second thread creates a separate row. Test pause and resume. This creates team-visible test history. For offline checks only run `node --test tests/sync.test.mjs`.
+4. Verify with a non-sensitive test conversation after rollout. Check for one automatic row, submit a prompt, resume it and confirm the same row shows the latest reported state. Check a second thread creates a separate row. Test pause and resume. This creates team-visible test history. For offline checks only run `node --test tests/sync.test.mjs`.
 
 ### Projects
 
@@ -49,9 +60,9 @@ The helper supplies the label locally for model-assisted milestone reporting. A 
 
 ### Events and privacy
 
-Startup registers a session. Prompts retry registration and mark work active. Tool events refresh liveness, stop marks an active turn idle, and subagent events create and finish linked rows. A missing MCP connection at startup can delay registration until a later event. No offline queue or background polling runs on your computer. A quiet session may appear stale after three minutes. Activity categories and percentages require explicit milestone updates. Passing a stop event never asserts that work succeeded.
+Startup registers a session. Prompts retry registration and mark work active. Tool events refresh liveness, stop marks an active turn idle, and subagent events create and finish linked rows. A missing MCP connection at startup can delay registration until a later event. No offline queue or background polling runs on your computer. A quiet session may appear stale after three minutes. Needs approval, Needs reply, Completed and Merged depend on agent milestone reports. There is no direct approval queue or merge feed. Passing a stop event never asserts that work succeeded.
 
-The native templates send only platform, event and opaque host IDs. Hub derives account-scoped public IDs. The local helper reads the event in memory and passes only the private identifier and approved label into model context. Never put credentials or customer information in labels. The plugin does not upload transcripts. Disable hooks for manual tracking, then ask the client to call start_session once per conversation and retain its private key.
+The native templates send only platform, event and opaque host IDs. Hub derives account-scoped public IDs. On startup and prompt submission the helper supplies the private identifier, approved project and available chat title to the agent for best-effort reporting. It uses thread_name or the latest matching local session_index.jsonl entry. A title generated later can appear on a subsequent prompt. Missing titles leave the existing name or ID fallback unchanged. Treat titles as team-visible. Never put credentials or customer information in labels. The plugin does not upload transcripts. Disable hooks for manual tracking, then ask the client to call start_session once per conversation and retain its private key.
 
 ### Other clients
 

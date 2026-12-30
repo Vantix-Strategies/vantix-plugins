@@ -1,11 +1,11 @@
 {
   "name": "vantix-hub",
-  "version": "1.2.0",
+  "version": "1.3.0",
   "description": "Connect your Vantix Hub account and track each Codex chat as a separate agent.",
   "interface": {
     "displayName": "Vantix Hub",
     "shortDescription": "Track team agents and share task progress",
-    "longDescription": "Connect your invited account. Trust the optional hooks to share session activity with your team automatically, or keep hooks disabled for manual tracking. Disable tracking before private work.",
+    "longDescription": "Connect your invited account. Trust the optional hooks to share team-safe chat titles and session activity with your team automatically, or keep hooks disabled for manual tracking. Disable tracking before private work.",
     "developerName": "Vantix Strategies",
     "category": "Productivity",
     "capabilities": [

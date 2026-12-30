@@ -77,3 +77,28 @@ test("recognized origins inherit a fixed label", t => {
   assert.equal(projectFor(dir, {}), "Vantix Hub");
   assert.equal(projectFor(dir, { [dir]: "Override" }), "Override");
 });
+
+test("startup and prompt hooks use only the current thread's latest title", t => {
+  const home = mkdtempSync(join(tmpdir(), "vantix-titles-"));
+  t.after(() => rmSync(home, { recursive: true }));
+  const { hooks } = JSON.parse(readFileSync(join(root, "hooks/hooks.json")));
+  const run = (event, extra = {}) => {
+    assert.match(hooks[event][0].hooks[1].command, /hooks\/context\.mjs/);
+    const result = JSON.parse(execFileSync(process.execPath, [join(root, "hooks/context.mjs")], {
+      env: { HOME: home, CODEX_HOME: home },
+      input: JSON.stringify({ ...input, cwd: home, hook_event_name: event, ...extra }),
+    })).hookSpecificOutput;
+    assert.equal(result.hookEventName, event);
+    assert.doesNotMatch(result.additionalContext, /secret|Other chat|Old title/);
+    return result.additionalContext;
+  };
+  assert.doesNotMatch(run("SessionStart"), /"title":/);
+  writeFileSync(join(home, "session_index.jsonl"), [
+    { id: input.session_id, thread_name: "Old title" },
+    { id: input.session_id, thread_name: "Review changes" },
+    { id: input.session_id + "4", thread_name: "Other chat" },
+  ].map(row => JSON.stringify(row)).join("\n"));
+  assert.match(run("UserPromptSubmit"), /"title":"Review changes"/);
+  assert.match(run("SessionStart", { thread_name: "Host title" }), /"title":"Host title"/);
+  assert.doesNotMatch(run("SessionStart", { thread_name: "New chat" }), /"title":/);
+});
