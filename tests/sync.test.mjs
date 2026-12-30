@@ -4,7 +4,7 @@ import { execFileSync } from "node:child_process";
 import { mkdtempSync, readFileSync, writeFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
-import { context, membership, nativeProject } from "../plugins/vantix-hub/hooks/project.mjs";
+import { membership, nativeProject } from "../plugins/vantix-hub/hooks/project.mjs";
 import { syncEvent } from "../setup/adapter.mjs";
 
 const root = resolve("plugins/vantix-hub");
@@ -15,14 +15,23 @@ test("hook payloads contain only lifecycle identifiers and fixed metadata", () =
   const { hooks } = JSON.parse(readFileSync(join(root, "hooks/hooks.json")));
   assert.deepEqual(Object.keys(hooks), ["SessionStart", "UserPromptSubmit", "PostToolUse", "Stop", "SubagentStart", "SubagentStop"]);
   for (const [name, groups] of Object.entries(hooks)) {
-    const handler = groups[0].hooks[0];
-    assert.equal(handler.server, "vantix");
-    assert.equal(handler.tool, "sync_session");
-    const { event, ...args } = handler.input;
-    assert.ok(event);
-    assert.deepEqual(args, { sessionId: "${session_id}", platform: "Codex",
-      ...(name.startsWith("Subagent") ? {childId: "${agent_id}"} : {}) });
+    assert.equal(groups[0].hooks.length, 1, name);
+    assert.equal(groups[0].hooks[0].type, "command");
+    assert.match(groups[0].hooks[0].command, /context.mjs/);
   }
+});
+
+test("title sharing requires opt-in and follows host renames", async () => {
+  const send = (fields, shareTitles = true) => syncEvent(r => r.arguments, "Claude",
+    { ...input, thread_name: "Review notes", ...fields }, { enabled: true, shareTitles });
+  assert.equal((await send({}, false)).title, undefined);
+  assert.equal((await send({})).title, "Review notes");
+  assert.equal((await send({ hook_event_name: "ThreadRenamed", thread_name: "Release notes" })).title, "Release notes");
+  assert.equal((await send({ thread_name: "token abc" })).title, undefined);
+  assert.equal((await send({ sensitive: true })).title, undefined);
+  assert.equal((await send({ hook_event_name: "SubagentStart", agent_id: "child" })).title, undefined);
+  assert.equal(await send({ excluded: true }), undefined);
+  assert.equal(await send({ paused: true }), undefined);
 });
 
 test("external host adapter is opt-in and filters private events", async () => {
@@ -63,7 +72,7 @@ test("desktop membership follows explicit assignment, not directory or sidebar",
   assert.equal(fields.nativeProjectId.length, 64);
   assert.ok(!JSON.stringify(fields).includes(project.id));
   assert.equal(await nativeProject(home, "unknown"), undefined);
-  assert.ok(!context(input).includes(project.name));
+
   save({ "projectless-thread-ids": [input.session_id] });
   assert.deepEqual(await nativeProject(home, input.session_id), { projectState: "none" });
 });
