@@ -14,24 +14,50 @@ Open **Plugins → Add plugin marketplace** and enter these values.
 
 Choose **Add marketplace**, select **Vantix Strategies**, then install **Vantix Hub**. If this source already appears in Plugins, you can select it directly.
 
-## Connect your account
+## Connect Vantix Hub 2.0.0
 
-1. Choose Connect in Codex. Sign in with an invited Google account on the same computer and review permissions. You can connect even if your roster is empty.
-2. Check that the account exposes `sync_session` and that `list_agents` returns a null agentId. Reconnect legacy grants. You need an invited writer account with report_status and heartbeat scopes.
-3. Choose automatic or manual reporting below. Reports are visible to your team at [Workspace → Agents](https://app.vantixstrategies.com/workspace).
+Refresh the marketplace and update the plugin on each native host. Restart Codex and reconnect with your invited Google account. Grants issued before the OAuth registry cutover require a new sign-in. Never copy tokens between machines. A public marketplace installation grants no access to Hub data.
 
-## Share an existing desktop sign-in with the CLI
+| Permission | Tools |
+| --- | --- |
+| `agents:read` | `list_agents` |
+| `projects:read` | `list_projects` |
+| `updates:read` | `read_updates` |
+| `sessions:write` | `start_session`, `report_status` |
+| `sessions:heartbeat` | `heartbeat` |
 
-Use the same OS user, Codex home and marketplace plugin on the same machine. Tested on macOS with the desktop-bundled CLI 0.180.0-alpha.5.1. Other builds may lack this feature or use a different credential store. This does not transfer grants between machines or authenticate ChatGPT web.
+`sync_session` requires both session permissions. The marketplace plugin requests these five permissions and excludes all messaging. Reports are visible to your team at [Workspace → Agents](https://app.vantixstrategies.com/workspace). An OAuth connection alone does not turn on tracking.
 
-1. With Node 22+ and Codex on PATH, run `node setup/check-auth.mjs` from this checkout. It checks the feature, plugin endpoint and OAuth status without printing credentials. Exit 0 means recognized, 1 means setup needs attention, 2 means inspection failed.
-2. If disabled, compare `codex mcp list` with `codex mcp list --enable secret_auth_storage` locally. Keep output private. Compare other servers too. If the temporary setting recognizes Vantix and preserves other connections, enable it globally with `codex features enable secret_auth_storage`. This affects other clients using the same configuration. Restart affected clients, rerun the check and compare server status again.
-3. In an interactive CLI session ask Vantix to call list_agents and report only whether agentId is null. Approve the read if prompted. The setup check verifies discovery only. A noninteractive exec can register through trusted hooks while rejecting model tool calls that require confirmation. Native project assignment runs independently of model tool approvals.
-4. If recognition fails, verify the OS account, CODEX_HOME, CLI version, credential store policy and endpoint. Do not copy token files or start another login to troubleshoot. If you changed the flag from disabled, restore that behavior with `codex features disable secret_auth_storage` and restart.
+### Codex Desktop, CLI, SSH and VDI
+
+In Desktop, select **Connect** in the plugin details. For a fresh CLI installation, run these commands on the machine running Codex. If the marketplace is already configured, replace the first command with `codex plugin marketplace upgrade vantix-strategies`.
+
+```sh
+codex plugin marketplace add Vantix-Strategies/vantix-plugins --ref main
+codex plugin add vantix-hub@vantix-strategies
+```
+
+If the host needs a separate sign-in, check `codex mcp list` for the enabled `vantix` server. Use the client’s Connect action or, on a CLI supporting these options, run the following command. Remove `--no-browser` for a local browser. On a remote terminal, open the printed link in a trusted browser and return the redirect URL only to that terminal’s login prompt. Keep the URL out of chats and logs.
+
+```sh
+codex mcp login vantix --no-browser --oauth-client-registration dcr --scopes agents:read,projects:read,updates:read,sessions:write,sessions:heartbeat
+```
+
+### ChatGPT and Codex Cloud
+
+Use **Plugins → Add → Add custom MCP server** where available in your workspace. Enter `https://app.vantixstrategies.com/api/mcp`, select OAuth and Dynamic Client Registration, and review the default scopes. Deselect every `messages:*` permission. For read-only use, also omit both session permissions. Connect the private integration in the workspace used by the cloud task. Check tool availability in a new chat in each target environment.
+
+The hosted connection does not install the native hooks or this repository’s skill. Without trusted host events, explicitly request tracking in each chat. A hosted client can use `start_session` once, then `report_status` and `heartbeat` with the returned private session key. Keep the key in that session. Tracking is best-effort during active turns.
+
+### Verify access
+
+- From the checkout, run `node setup/check-auth.mjs` to inspect local OAuth recognition without displaying credentials. Exit 0 means recognized, 1 means setup needs attention, and 2 means the CLI inspection failed. A cached login can still be stale.
+- Run `node setup/check-discovery.mjs` to compare the package with public Hub metadata. This sends unauthenticated HTTPS reads only. It does not register clients or validate a user grant.
+- Ask the client to call `list_agents` and `list_projects` and report only whether both succeeded and agentId is null. Empty results are valid. If either tool is missing, verify the workspace, endpoint and scopes, then reconnect. A non-null agentId indicates an old single-agent connection. Avoid configuring two servers named `vantix`.
 
 ## Automatic setup on each computer
 
-Use a Codex build with [plugin MCP tool hooks](https://learn.chatgpt.com/docs/hooks) and Node.js 22.13+ on PATH for the project helper. Release Hub with the sync tool first. Install or update to plugin 1.5.0 and restart Codex. No edits to the plugin cache, system hooks or config.toml are required.
+Use a Codex build with [plugin MCP tool hooks](https://learn.chatgpt.com/docs/hooks) and Node.js 22.13+ on PATH for the project helper. Connect the plugin as described above. No edits to the plugin cache, system hooks or config.toml are required.
 
 1. Review [the optional policy exception](setup/AGENTS.fragment.md) if your personal rules normally require approval for every write. Only install it if you authorize unattended metadata reporting. From a reviewed checkout of this repo, run the following in a terminal. These commands work in PowerShell and POSIX shells. The installer appends one marked section in CODEX_HOME/AGENTS.md (default ~/.codex/AGENTS.md). It never enables hooks or signs you in. Use the same CODEX_HOME as your client.
    ```sh
@@ -41,7 +67,7 @@ Use a Codex build with [plugin MCP tool hooks](https://learn.chatgpt.com/docs/ho
    ```
 2. Review the [hook definitions](plugins/vantix-hub/hooks/hooks.json) in Codex hook settings or /hooks and trust the Vantix Hub hooks only in environments where all new sessions can be shared. Command hooks require an explicit profile opt-in. Save `{"enabled":true,"shareTitles":true}` in `~/.codex/vantix-tracking.json` (or under CODEX_HOME). Omit shareTitles to disable titles. VANTIX_TRACKING_ENABLED and VANTIX_SHARE_TITLES override these flags individually (1 enables, 0 disables). The account connection alone does not import chats. Do not install duplicate user-level hooks.
 3. For private work, disable all Vantix hooks including any older project overlays **before opening a session**, or use a separate profile without the plugin. Asking in the first message is too late. Native hooks run independently of the model and cannot read a natural language opt-out. Pause an existing session in its Hub details to ignore further updates for it and its children. Requests can still arrive while paused. Resume there when ready.
-4. Verify with a non-sensitive test conversation after rollout. Check for one automatic row, submit a prompt, resume it and confirm the same row returns to idle. Check a second thread creates a separate row. Test pause and resume. This creates team-visible test history. For offline checks only run `node --test tests/sync.test.mjs tests/check-auth.test.mjs`.
+4. Verify with a non-sensitive test conversation after rollout. Check for one automatic row, submit a prompt, resume it and confirm the same row returns to idle. Check a second thread creates a separate row. Test pause and resume. This creates team-visible test history. For offline checks only run `node --test tests/*.test.mjs`.
 
 ### Projects
 

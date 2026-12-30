@@ -3,10 +3,11 @@
     "vantix": {
       "url": "https://app.vantixstrategies.com/api/mcp",
       "scopes": [
-        "list_agents",
-        "report_status",
-        "heartbeat",
-        "read_updates"
+        "agents:read",
+        "projects:read",
+        "updates:read",
+        "sessions:write",
+        "sessions:heartbeat"
       ]
     }
   }

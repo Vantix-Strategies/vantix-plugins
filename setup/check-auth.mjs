@@ -3,14 +3,13 @@ import { execFileSync } from "node:child_process";
 import { pathToFileURL } from "node:url";
 
 export function check(run) {
-  const feature = run(["features", "list"]).split(/\r?\n/).find(line => /^secret_auth_storage\s/.test(line));
-  if (!feature) return "Unsupported CLI. Check the Codex version before changing settings.";
-  if (!/\btrue\s*$/.test(feature)) return "Shared secret storage disabled. Review the setup guide.";
-  const server = JSON.parse(run(["mcp", "list", "--json"])).find(s => s.name === "vantix");
+  const matches = JSON.parse(run(["mcp", "list", "--json"])).filter(s => s.name === "vantix");
+  if (matches.length > 1) return "Multiple Vantix servers found. Resolve duplicate connections before signing in.";
+  const [server] = matches;
   if (!server?.enabled) return "Install and enable Vantix Hub on this host.";
   if (server.transport?.url !== "https://app.vantixstrategies.com/api/mcp")
     return "Unexpected Vantix endpoint. Verify the plugin before connecting.";
-  if (!["oauth", "o_auth"].includes(server.auth_status)) return "OAuth unavailable. Check the OS user, Codex home and credential store.";
+  if (!["oauth", "o_auth"].includes(server.auth_status)) return "Reconnect Vantix Hub on this host. Use Codex Plugins or the scoped CLI login in README.md.";
   return null;
 }
 
@@ -19,7 +18,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
     const issue = check(args => execFileSync("codex", args, {
       encoding: "utf8", stdio: ["ignore", "pipe", "ignore"], timeout: 30000,
     }));
-    console.log(issue ?? "Vantix OAuth recognized. Verify access with list_agents.");
+    console.log(issue ?? "OAuth recognized locally. Verify the v2 grant with list_agents and list_projects.");
     if (issue) process.exitCode = 1;
   } catch {
     console.error("Could not inspect Codex. Check PATH and support for codex mcp list --json.");
