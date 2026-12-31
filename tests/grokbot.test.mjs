@@ -70,3 +70,14 @@ test("only the bounded pilot pauses after three requests and resumption preserve
   assert.match(skill, /pilot limit/);
   assert.match(skill, /same saved identity/);
 });
+
+test("the execution turn owns reporting across routine delivery and actual resumption", () => {
+  const cycle = skill.split("## One reporting cycle per run")[1].split("## Report through one session")[0];
+  assert.match(cycle, /execution turn sends one prompt.*one outcome/);
+  assert.match(cycle, /make no Hub calls.*delivery starts a new turn/);
+  assert.match(cycle, /distinct scheduled occurrence.*even if the question is identical/);
+  assert.match(cycle, /only when actual work resumes after that wait/);
+  assert.doesNotMatch(skill, /Before each eligible request, routine or resumption/);
+  assert.match(rule, /Only the executing turn reports each routine occurrence/);
+  assert.match(rule, /Skip delivery-only follow-ups/);
+});

@@ -79,6 +79,17 @@ When the owner approves ongoing reporting, send this in the same bot’s private
 
 Check the next eligible request on the same card. On rename, change only the approved title. If a duplicate appears, pause and verify the signed-in owner, platform and original private ID. Restore the original mapping privately before resuming. Never register a replacement to fix an access error.
 
+#### Verify a scheduled run
+
+With explicit approval for a one-time routine and reporting, ask the bot to schedule one synthetic calculation in two minutes and answer privately. Leave reporting instructions out of the question. Record the scheduling request’s completion separately. After the scheduled answer, check the original card’s activity for exactly one Working → Completed pair for the calculation. Recheck after a minute for late delivery. Count the start and finish together as one cycle. A repeated prompt after completion can reopen the same card even when the bot sends just one reply.
+
+#### Plan for more bots
+
+1. **Package once.** After review, keep the reporting procedure in a team-only template or a separately authored private skill. Remove saved IDs, account details and routines before sharing. Avoid copying a working bot’s memory. [Bot templates](https://docs.grok.com/grok-bot/bots)
+2. **Check access on first use.** An existing connector is available across one owner’s bots. Each new owner signs in once. With admin approval, use a Grok Bot team rule to check skill availability and the owner’s opt-in before the first eligible task. Stop privately if either is missing. [Account connections](https://docs.grok.com/grok-bot/computer-and-apps) · [Team controls](https://docs.grok.com/grok-bot/teams-and-enterprises)
+3. **Enroll separately.** After owner approval, reuse an existing mapping or provision one ID per new bot, using its approved name. Keep the mapping in that bot’s memory. For future Hub-assisted enrollment, first verify that an identifier stays stable across chats and routines and differs across bots. Never infer identity from a matching name.
+4. **Validate before expanding.** Pilot one more opted-in bot. Check that its card is distinct, that a normal request and one allowed scheduled run each produce one cycle, and that pause and resume preserve its identity. Stop expansion on duplicate or missing reports. A skill can skip delivery-only turns, but reliable retry protection requires a stable occurrence key and server-side enforcement.
+
 #### Daily use with Grok Bot
 
 Ask for work normally. The standing rule requests updates before work, when waiting, on resumption and before the final reply. A pulse can refresh the timestamp while the bot has an opportunity to call a tool. Check the last update time after interruptions. One card shows the latest state and status history. Chat text stays out of Hub.
