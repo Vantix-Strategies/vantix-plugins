@@ -2,6 +2,8 @@
 
 Install Vantix Hub from the Codex desktop app. The marketplace is public. Access to Hub requires an invited Google account.
 
+Using Grok Bot? Start with [Grok Bot onboarding](#grok-bot-onboarding) and [the one-bot pilot](#one-bot-pilot).
+
 ## Add the marketplace
 
 Open **Plugins → Add plugin marketplace** and enter these values.
@@ -29,6 +31,61 @@ Refresh the marketplace and update the plugin on each native host. Restart Codex
 | `pages:write` | `publish_page` |
 
 `sync_session` requires both session permissions. The marketplace plugin requests the seven permissions above. Reports are visible to your team at [Workspace → Agents](https://app.vantixstrategies.com/workspace). An OAuth connection alone does not turn on tracking.
+
+### Grok Bot onboarding
+
+Use the remote connector, a private reporting skill and one saved identity per bot. Grok Bot runs in the cloud. Setup works from a local checkout or the links below, independent of the Codex installer. [Grok Bot connectors](https://docs.grok.com/grok-bot/computer-and-apps) · [MCP support](https://docs.grok.com/grok-bot/mcp)
+
+1. **Connect once.** In **Connect apps**, check for an existing Vantix Hub connector. If absent, choose **Add a custom connector → Remote HTTPS**, name it **Vantix Hub**, enter `https://app.vantixstrategies.com/api/mcp` and choose **Add plugin**. Use **Authenticate** with your invited Google account. Review the OAuth grant. Reporting needs `agents:read`, `sessions:write` and `sessions:heartbeat`. Leave unrelated permissions off where selectable. Keep credentials out of chat and the shared computer.
+2. **Verify before enabling writes.** In the intended bot's private chat, attach the connector with `@` if necessary. Ask: “Use only Vantix Hub list_agents({}). Tell me only whether it succeeded, the top-level agentId is null and sync_session is available. Do not write anything.” An empty roster is fine. Stop on a fixed or missing agentId, missing tool or failed login. Check the connector is enabled for this bot, reconnect the correct account and recheck both session permissions. A read proves access only.
+3. **Check for a previous session.** In [Workspace → Agents](https://app.vantixstrategies.com/workspace), check the owner, name, platform and recent history. If this bot already has a saved identity, go to [Resume an existing bot](#resume-an-existing-bot). Leave unrelated test cards alone. A similar name or a public roster ID is insufficient to recover a private session.
+4. **Save the skill and the rule separately.** Use the two messages below in the intended bot’s private chat. Keep the shared skill free of bot identities. Review approvals before the first write.
+5. **Review approvals separately.** If updates repeatedly pause, review **Settings → General → Auto-review**. Only with explicit approval, consider this personal Allow automatically rule: “Allow only Vantix Hub sync_session for an opted-in bot's own approved status metadata while tracking is active.” Personal rules can affect every bot. Leave them unchanged for the first pilot so you can observe any approval prompts. Keep other actions subject to existing approvals. Auto-review can still ask. [Approval rules](https://docs.grok.com/grok-bot/security/approvals-and-auto-review)
+
+#### Install on one bot
+
+**First message.** Paste this introduction followed by the entire [reporting skill](plugins/vantix-hub/skills/grokbot-reporting/SKILL.md), including its header. [Grok Bot skills](https://docs.grok.com/grok-bot/skills-routines-and-automations)
+
+> Save the following as a private skill named grokbot-reporting for this bot only. If it already exists, stop and tell me. Confirm it is enabled without running it or changing any other bot, permission or Hub record.
+
+Check **Connect apps → connected count → Private skills** for that bot. The private library can be shared. Send the memory instruction in a fresh message after the bot confirms the skill is available.
+
+**Second message, new bot only.** Use the actual team-safe display name (1–80 characters) in place of `<BOT_NAME>` in [the standing rule](setup/grokbot-instructions.txt). The template enables ongoing reporting for eligible work and routines once approved. For a bounded pilot, replace the first sentence beginning “I authorize” with the following before sending:
+
+> I authorize only team-visible Vantix Hub sync_session updates for the next three synthetic requests in this private chat: the scheduling comparison, my choice and the first arithmetic question. Exclude all other work and routines. Pause automatically after the third request or immediately when I ask, whichever comes first.
+
+Prepend the following to that rule. Keep the ID placeholder for the bot to fill privately. [Per-bot memory](https://docs.grok.com/grok-bot/bots)
+
+> For this new bot only, generate one private UUIDv4 with a secure generator. Substitute it for `<BOT_ID>` before saving the rule in your own persistent memory. If there is an existing ID or you cannot save it securely, stop. Read back the saved rule privately and confirm only your name, skill availability and scope. Never print the ID. Skip reporting this setup message.
+
+#### One-bot pilot
+
+Get approval for Grok setup and team-visible Hub writes first. Use synthetic work. Open the card’s **Recent activity** after each step because brief transitions can disappear from the roster.
+
+| Send in the same chat without mentioning Hub | Expected activity on one card |
+| --- | --- |
+| Compare two fictional scheduling options. Ask which option I prefer before finishing. | Working → Needs reply |
+| Use the first option and finish. | Working → Completed (100%) |
+| Close and reopen the window, then ask “What’s 17 × 6?” | Working → Completed again |
+| Pause tracking with “Pause Hub tracking for this bot and remember the pause.” Then ask “What’s 12 × 4?” | No new activity. Compare both the last update and heartbeat times. |
+
+In the live pilot, one named bot produced all six transitions on the same card without reminders or approval prompts. Both timestamps stayed unchanged for the paused control. The window check covered the same conversation. A full process restart, long-running pulses and unattended routines need separate verification. For unattended coverage, observe an already authorized routine during normal operation with the laptop closed. Never create a routine just for this check.
+
+#### Resume an existing bot
+
+When the owner approves ongoing reporting, send this in the same bot’s private chat. Reuse the saved rule even if the pilot has ended or the bot has been renamed.
+
+> Resume Hub tracking for this bot. Update the existing saved rule in place. Remove the pilot limit and automatic cutoff. Use grokbot-reporting for all eligible requests and routines, including short requests and unattended runs, until I pause it. Keep the same owner, platform Grokbot, source Cloud, approved name and original private sessionId. Preserve exclusions and approval boundaries. If the original identity is missing, stop and ask me privately. Verify the saved rule without displaying the ID or reporting this setup message.
+
+Check the next eligible request on the same card. On rename, change only the approved title. If a duplicate appears, pause and verify the signed-in owner, platform and original private ID. Restore the original mapping privately before resuming. Never register a replacement to fix an access error.
+
+#### Daily use with Grok Bot
+
+Ask for work normally. The standing rule requests updates before work, when waiting, on resumption and before the final reply. A pulse can refresh the timestamp while the bot has an opportunity to call a tool. Check the last update time after interruptions. One card shows the latest state and status history. Chat text stays out of Hub.
+
+Say “Pause Hub tracking for this bot” to pause immediately. For ongoing tracking without a pilot limit, say “Resume Hub tracking for this bot using the same saved identity.” To opt out permanently, remove the rule and disable the skill for that bot. Other bots may still use the account-wide connector.
+
+If updates are missing, check **Developer mode → View logs** privately for a skipped skill, denied call or failed authentication. Stop if approval is required for unattended reporting. Keep logs, tokens and identifiers out of chat.
 
 ### Codex Desktop, CLI, SSH and VDI
 
@@ -82,7 +139,7 @@ Cloud uses the team-safe chat title when available and otherwise generates a sho
 
 To pause, say “pause Vantix tracking” before work. To disable across new chats remove the marked block and save. `node setup/cloud.mjs remove --stdin` can remove the exact block from piped settings offline. Pause existing chats separately. Removing instructions leaves prior Hub reports intact.
 
-### Verify access
+### Verify access for Codex
 
 - From the checkout, run `node setup/check-auth.mjs` to inspect local OAuth recognition without displaying credentials. Exit 0 means recognized, 1 means setup needs attention, and 2 means the CLI inspection failed. A cached login can still be stale.
 - Run `node setup/check-discovery.mjs` to compare the package with public Hub metadata. This sends unauthenticated HTTPS reads only. It does not register clients or validate a user grant.
