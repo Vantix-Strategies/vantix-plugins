@@ -7,7 +7,9 @@
         "projects:read",
         "updates:read",
         "sessions:write",
-        "sessions:heartbeat"
+        "sessions:heartbeat",
+        "pages:read",
+        "pages:write"
       ]
     }
   }

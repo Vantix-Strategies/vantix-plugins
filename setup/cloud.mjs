@@ -21,10 +21,11 @@ export function compose(existing, mode) {
   return (existing ? existing + "\n\n" : "") + rule;
 }
 
-export async function prepare(existing, mode, discover = checkDiscovery) {
+export async function prepare(existing, mode, discover = () => checkDiscovery(fetch, scopes)) {
   const result = compose(existing, mode);
   if (mode === "enable") {
-    if (server.scopes.length !== scopes.length || !scopes.every(s => server.scopes.includes(s)))
+    const trackingScopes = server.scopes.filter(scope => scope !== "pages:read" && scope !== "pages:write");
+    if (trackingScopes.length !== scopes.length || !scopes.every(s => trackingScopes.includes(s)))
       throw Error("Unexpected OAuth permissions");
     await discover();
   }
