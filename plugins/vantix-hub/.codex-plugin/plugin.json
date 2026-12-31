@@ -1,10 +1,10 @@
 {
   "name": "vantix-hub",
-  "version": "2.1.2",
-  "description": "Connect to Vantix Hub with OAuth, view team projects and agents, and report progress from Codex.",
+  "version": "2.2.0",
+  "description": "Connect to Vantix Hub with OAuth, view team projects and agents, report progress from Codex, and publish Vantix Pages.",
   "interface": {
     "displayName": "Vantix Hub",
-    "shortDescription": "Track team agents and share task progress",
+    "shortDescription": "Track team agents and publish Vantix Pages",
     "longDescription": "Sign in with your invited account to view agents, projects and updates. Track sessions manually or opt into native Codex hooks on each trusted host. Reports are team-visible. Title sharing is optional. Disable tracking before private work.",
     "developerName": "Vantix Strategies",
     "category": "Productivity",

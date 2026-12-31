@@ -14,7 +14,7 @@ Open **Plugins → Add plugin marketplace** and enter these values.
 
 Choose **Add marketplace**, select **Vantix Strategies**, then install **Vantix Hub**. If this source already appears in Plugins, you can select it directly.
 
-## Connect Vantix Hub 2.1.2
+## Connect Vantix Hub 2.2.0
 
 Refresh the marketplace and update the plugin on each native host. Restart Codex and reconnect with your invited Google account. Grants issued before the OAuth registry cutover require a new sign-in. Never copy tokens between machines. A public marketplace installation grants no access to Hub data.
 
@@ -25,8 +25,10 @@ Refresh the marketplace and update the plugin on each native host. Restart Codex
 | `updates:read` | `read_updates` |
 | `sessions:write` | `start_session`, `report_status` |
 | `sessions:heartbeat` | `heartbeat` |
+| `pages:read` | `list_published_pages` |
+| `pages:write` | `publish_page` |
 
-`sync_session` requires both session permissions. The marketplace plugin requests these five permissions and excludes all messaging. Reports are visible to your team at [Workspace → Agents](https://app.vantixstrategies.com/workspace). An OAuth connection alone does not turn on tracking.
+`sync_session` requires both session permissions. The marketplace plugin requests the seven permissions above. Reports are visible to your team at [Workspace → Agents](https://app.vantixstrategies.com/workspace). An OAuth connection alone does not turn on tracking.
 
 ### Codex Desktop, CLI, SSH and VDI
 
@@ -40,15 +42,19 @@ codex plugin add vantix-hub@vantix-strategies
 If the host needs a separate sign-in, check `codex mcp list` for the enabled `vantix` server. Use the client’s Connect action or, on a CLI supporting these options, run the following command. Remove `--no-browser` for a local browser. On a remote terminal, open the printed link in a trusted browser and return the redirect URL only to that terminal’s login prompt. Keep the URL out of chats and logs.
 
 ```sh
-codex mcp login vantix --no-browser --oauth-client-registration dcr --scopes agents:read,projects:read,updates:read,sessions:write,sessions:heartbeat
+codex mcp login vantix --no-browser --oauth-client-registration dcr --scopes agents:read,projects:read,updates:read,sessions:write,sessions:heartbeat,pages:read,pages:write
 ```
+
+### Publish Vantix Pages from Desktop
+
+Once the Hub release operator enables Pages, refresh the marketplace, update the plugin, and reconnect to approve the two Pages permissions. For a self-contained HTML file up to 128 KiB, ask Codex to publish the file with a title and a URL slug. The tool returns a public link. Ask Codex to list your published pages before editing one.
 
 ### ChatGPT and Codex Cloud
 
 Connect once per account and opt in to automatic tracking requests across cloud environments. **New chats can still require approval before Hub records anything.** No per-repository script or shared token is required.
 
 1. Run `node setup/cloud.mjs enable` from this checkout. It checks public Hub OAuth discovery and the five permissions, then prints the [tracking rule](setup/cloud-instructions.txt). Only the instructions go to standard output. On macOS use `node setup/cloud.mjs enable | pbcopy` to copy them.
-2. In [Plugins](https://chatgpt.com/plugins) use **Add → Add custom MCP server** unless already connected. Name it **Vantix Hub MCP**, enter `https://app.vantixstrategies.com/api/mcp`, choose OAuth with CIMD and select only the five permissions above. Clear all messaging scopes. Review the consent page and sign in yourself. A skills-only plugin cannot supply the connection.
+2. In [Plugins](https://chatgpt.com/plugins) use **Add → Add custom MCP server** unless already connected. Name it **Vantix Hub MCP**, enter `https://app.vantixstrategies.com/api/mcp`, choose OAuth with CIMD and select only `agents:read`, `projects:read`, `updates:read`, `sessions:write` and `sessions:heartbeat`. Clear all messaging scopes. Review the consent page and sign in yourself. A skills-only plugin cannot supply the connection.
 3. Review the team-visible reporting rule. Append it under **Settings → Personalization → Custom instructions → Codex**, preserving existing rules, then save. To combine locally with existing instructions, pipe them to `node setup/cloud.mjs enable --stdin`. Never enter secrets. No instructions are uploaded by this command.
 4. Test each environment using the steps below before relying on automatic reporting.
 
@@ -110,7 +116,7 @@ Hub scopes projects by authenticated owner, harness and native identity. Two har
 
 For other hosts startup registers a session. Prompts retry registration and mark work active. Tool events refresh liveness, stop marks an active turn idle, and subagent events create and finish linked rows. A missing MCP connection at startup can delay registration until a later event. No offline queue or background polling runs on your computer. A quiet session may appear stale after three minutes. Activity categories and percentages require explicit milestone updates. Passing a stop event never asserts that work succeeded.
 
-**Codex Desktop 2.1.2:** One saved chat has one root row. Startup, prompts and tool events require a matching active Desktop thread in the local Codex database or a saved title-index record when the database cannot identify the chat. Transient turns, explicit ephemeral events and child lifecycle events do not create Desktop rows. A newly opened chat can first appear on its first prompt or at the first response. Existing timestamped rows are left alone. Source detection requires the Desktop originator.
+**Codex Desktop 2.2.0:** One saved chat has one root row. Startup, prompts and tool events require a matching active Desktop thread in the local Codex database or a saved title-index record when the database cannot identify the chat. Transient turns, explicit ephemeral events and child lifecycle events do not create Desktop rows. A newly opened chat can first appear on its first prompt or at the first response. Existing timestamped rows are left alone. Source detection requires the Desktop originator.
 
 With title sharing enabled, the first response's Stop hook rechecks the native index for a late title for up to 1.5 seconds before sending one update. Missing, private or filtered titles never fall back to prompt or transcript text. If Codex supplies a title later than that window, the next eligible event can still pick it up. Refresh the marketplace, update the plugin and review updated hooks before testing in a new Local chat.
 

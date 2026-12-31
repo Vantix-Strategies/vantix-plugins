@@ -4,7 +4,7 @@ import { pathToFileURL } from "node:url";
 const origin = "https://app.vantixstrategies.com";
 const config = JSON.parse(readFileSync(new URL("../plugins/vantix-hub/.mcp.json", import.meta.url), "utf8"));
 
-export async function checkDiscovery(send = fetch) {
+export async function checkDiscovery(send = fetch, requiredScopes = config.mcpServers.vantix.scopes) {
   const server = config.mcpServers.vantix;
   if (server.url !== origin + "/api/mcp") throw Error("Unexpected MCP endpoint");
   async function metadata(path) {
@@ -25,7 +25,7 @@ export async function checkDiscovery(send = fetch) {
       !auth.code_challenge_methods_supported?.includes("S256") ||
       !auth.token_endpoint_auth_methods_supported?.includes("none")) throw Error("Incompatible OAuth metadata");
   for (const doc of [resource, auth]) {
-    if (!Array.isArray(doc.scopes_supported) || !server.scopes.every(s => doc.scopes_supported.includes(s)))
+    if (!Array.isArray(doc.scopes_supported) || !requiredScopes.every(s => doc.scopes_supported.includes(s)))
       throw Error("Missing Vantix permissions");
   }
 }
