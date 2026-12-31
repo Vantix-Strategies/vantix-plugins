@@ -5,7 +5,7 @@ import { checkDiscovery } from "./check-discovery.mjs";
 const read = path => readFileSync(new URL(path, import.meta.url), "utf8");
 const server = JSON.parse(read("../plugins/vantix-hub/.mcp.json")).mcpServers.vantix;
 export const rule = read("./cloud-instructions.txt").trim();
-const legacyRules = [read("./cloud-v1.txt").trim(), read("./cloud-v2.txt").trim()];
+const legacyRules = [read("./cloud-v1.txt").trim(), read("./cloud-v2.txt").trim(), read("./cloud-v3.txt").trim()];
 const scopes = ["agents:read", "projects:read", "updates:read", "sessions:write", "sessions:heartbeat"];
 
 export function compose(existing, mode) {

@@ -123,3 +123,28 @@ test("Desktop follows delayed titles and renames without changing the harness or
     assert.equal((await send({ thread_name })).title, undefined);
   assert.equal(await send({ private: true }), undefined);
 });
+
+test("saved Desktop chats report the most specific saved workspace project", async t => {
+  const home = mkdtempSync(join(tmpdir(), "workspace-project-"));
+  t.after(() => rmSync(home, { recursive: true, force: true }));
+  const root = join(home, "registered");
+  const project = join(root, "nested");
+  writeFileSync(join(home, "session_index.jsonl"), JSON.stringify({ id: input.session_id, thread_name: "Saved chat" }));
+  writeFileSync(join(home, ".codex-global-state.json"), JSON.stringify({
+    "electron-saved-workspace-roots": [root, project],
+    "electron-workspace-root-labels": { [project]: "Design" },
+    "projectless-thread-ids": ["projectless"],
+  }));
+  const send = (fields = {}, options = {}) => payload("Codex", { ...input, cwd: join(project, "src"), ...fields },
+    { enabled: true, home, originator: "Codex Desktop", ...options });
+  const assigned = await send();
+  assert.equal(assigned.project, "Design");
+  assert.match(assigned.nativeProjectId, /^[a-f0-9]{64}$/);
+  assert.ok(!JSON.stringify(assigned).includes(root));
+  assert.equal((await send({ cwd: root + "-other" })).projectState, undefined);
+  assert.equal((await send({}, { originator: "terminal" })).projectState, undefined);
+  assert.equal((await send({ project: { id: "host-id", name: "Direct" } })).project, "Direct");
+  assert.equal((await send({ project: null })).projectState, "none");
+  assert.equal(await send({ session_id: "unsaved" }), undefined);
+  assert.equal((await nativeProject(home, "projectless", project)).projectState, "none");
+});
