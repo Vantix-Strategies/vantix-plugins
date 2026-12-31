@@ -2,7 +2,7 @@
 
 Install Vantix Hub from the Codex desktop app. The marketplace is public. Access to Hub requires an invited Google account.
 
-Using Grok Bot? Start with [Grok Bot onboarding](#grok-bot-onboarding) and [the one-bot pilot](#one-bot-pilot).
+Using Grok Bot? Start with [Grok Bot onboarding](#grok-bot-onboarding) for the [activation message](#one-message-per-bot).
 
 ## Add the marketplace
 
@@ -34,15 +34,37 @@ Refresh the marketplace and update the plugin on each native host. Restart Codex
 
 ### Grok Bot onboarding
 
-Use the remote connector, a private reporting skill and one saved identity per bot. Grok Bot runs in the cloud. Setup works from a local checkout or the links below, independent of the Codex installer. [Grok Bot connectors](https://docs.grok.com/grok-bot/computer-and-apps) · [MCP support](https://docs.grok.com/grok-bot/mcp)
+Vantix’s team marketplace defaults **`vantix-hub-reporting`** on. Installation alone leaves tracking off. Each owner opts in separately for each bot. The private Vantix Hub Starter stays unenrolled.
 
-1. **Connect once.** In **Connect apps**, check for an existing Vantix Hub connector. If absent, choose **Add a custom connector → Remote HTTPS**, name it **Vantix Hub**, enter `https://app.vantixstrategies.com/api/mcp` and choose **Add plugin**. Use **Authenticate** with your invited Google account. Review the OAuth grant. Reporting needs `agents:read`, `sessions:write` and `sessions:heartbeat`. Leave unrelated permissions off where selectable. Keep credentials out of chat and the shared computer.
-2. **Verify before enabling writes.** In the intended bot's private chat, attach the connector with `@` if necessary. Ask: “Use only Vantix Hub list_agents({}). Tell me only whether it succeeded, the top-level agentId is null and sync_session is available. Do not write anything.” An empty roster is fine. Stop on a fixed or missing agentId, missing tool or failed login. Check the connector is enabled for this bot, reconnect the correct account and recheck both session permissions. A read proves access only.
-3. **Check for a previous session.** In [Workspace → Agents](https://app.vantixstrategies.com/workspace), check the owner, name, platform and recent history. If this bot already has a saved identity, go to [Resume an existing bot](#resume-an-existing-bot). Leave unrelated test cards alone. A similar name or a public roster ID is insufficient to recover a private session.
-4. **Save the skill and the rule separately.** Use the two messages below in the intended bot’s private chat. Keep the shared skill free of bot identities. Review approvals before the first write.
-5. **Review approvals separately.** If updates repeatedly pause, review **Settings → General → Auto-review**. Only with explicit approval, consider this personal Allow automatically rule: “Allow only Vantix Hub sync_session for an opted-in bot's own approved status metadata while tracking is active.” Personal rules can affect every bot. Leave them unchanged for the first pilot so you can observe any approval prompts. Keep other actions subject to existing approvals. Auto-review can still ask. [Approval rules](https://docs.grok.com/grok-bot/security/approvals-and-auto-review)
+#### One message per bot
 
-#### Install on one bot
+1. In Grok Bot, check **Connect apps** for `vantix-hub-reporting`. If missing, install it from the Vantix team marketplace and enable it for this bot. Leave an existing reporter in place. Never run two reporters for the same bot.
+2. **Connect once.** In **Connect apps**, check for an existing Vantix Hub connector. If absent, choose **Add a custom connector → Remote HTTPS**, name it **Vantix Hub**, enter `https://app.vantixstrategies.com/api/mcp` and choose **Add plugin**. Use **Authenticate** with your invited Google account. Review the OAuth grant. Reporting needs `agents:read`, `sessions:write` and `sessions:heartbeat`. Leave unrelated permissions off where selectable. Keep credentials out of chat and the shared computer.
+3. Give the bot a distinct, team-safe name (1–80 characters). Send this message in the bot’s **private owner chat**:
+
+> Enable Vantix Hub tracking for this bot under its current name for all eligible work and routines until I pause.
+
+The bot checks the connection and saves its own private identity. Setup creates no card. Ask an ordinary question, then check **Workspace → Agents → Recent activity** for one Working → Completed cycle. A second request should update the same card. Status is team-visible. Private work and chat content stay out of reports. Say “Pause Hub tracking for this bot” to stop and keep the mapping.
+
+If preflight fails, reconnect the invited account and retry the same message after resolving the issue. If memory is missing or a matching card has no verified mapping, pause and recover the original privately. Never guess by name, copy another bot’s ID or start a replacement session. Each teammate signs in with their own account.
+
+#### Existing bots and troubleshooting
+
+Keep the existing `grokbot-reporting` skill and memory rule on bots that already report. An existing bounded pilot stays bounded. Use [Resume an existing bot](#resume-an-existing-bot) only with the owner’s approval. Never paste the legacy rule into an enrolled bot to fix a missing skill.
+
+1. **Verify if setup fails.** In the intended bot's private chat, attach the connector with `@` if necessary. Ask: “Use only Vantix Hub list_agents({}). Tell me only whether it succeeded, the top-level agentId is null and sync_session is available. Do not write anything.” An empty roster is fine. Stop on a fixed or missing agentId, missing tool or failed login. Check the connector is enabled for this bot, reconnect the correct account and recheck both session permissions. A read proves access only.
+2. **Check for a previous session.** In [Workspace → Agents](https://app.vantixstrategies.com/workspace), check the owner, name, platform and recent history. If this bot already has a saved identity, go to [Resume an existing bot](#resume-an-existing-bot). Leave unrelated test cards alone. A similar name or a public roster ID is insufficient to recover a private session.
+3. **Review approvals separately.** If updates repeatedly pause, review **Settings → General → Auto-review**. Only with explicit approval, consider this personal Allow automatically rule: “Allow only Vantix Hub sync_session for an opted-in bot's own approved status metadata while tracking is active.” Personal rules can affect every bot. Leave them unchanged for the first pilot so you can observe any approval prompts. Keep other actions subject to existing approvals. Auto-review can still ask. [Approval rules](https://docs.grok.com/grok-bot/security/approvals-and-auto-review)
+
+#### Standalone team skill
+
+[Marketplace source](setup/vantix-hub-reporting/SKILL.md) is the review copy of `vantix-hub-reporting`. Keep the reporting procedure aligned with [the pilot skill](plugins/vantix-hub/skills/grokbot-reporting/SKILL.md). The team copy adds owner opt-in and per-bot enrollment. A repository merge does not sync Grok’s published copy. After separate approval, compare the saved skill with the reviewed source before syncing it only to Vantix. Never publish a bot template or include a real identity in the skill.
+
+The fresh bot on the publisher’s account reused the existing connector and reported a normal request without reminders. Verify default skill availability on a non-publisher’s account before promising zero-install setup to every teammate. [Grok skills](https://docs.grok.com/grok-bot/skills-routines-and-automations) · [Grok Bot connections](https://docs.grok.com/grok-bot/computer-and-apps)
+
+#### Manual fallback for a new bot or bounded pilot
+
+Use these two messages only if the marketplace skill is unavailable or the owner needs the limited pilot below. Confirm this is a new bot with no existing identity first. Keep the skill separate from the bot’s private rule.
 
 **First message.** Paste this introduction followed by the entire [reporting skill](plugins/vantix-hub/skills/grokbot-reporting/SKILL.md), including its header. [Grok Bot skills](https://docs.grok.com/grok-bot/skills-routines-and-automations)
 
@@ -82,13 +104,6 @@ Check the next eligible request on the same card. On rename, change only the app
 #### Verify a scheduled run
 
 With explicit approval for a one-time routine and reporting, ask the bot to schedule one synthetic calculation in two minutes and answer privately. Leave reporting instructions out of the question. Record the scheduling request’s completion separately. After the scheduled answer, check the original card’s activity for exactly one Working → Completed pair for the calculation. Recheck after a minute for late delivery. Count the start and finish together as one cycle. A repeated prompt after completion can reopen the same card even when the bot sends just one reply.
-
-#### Plan for more bots
-
-1. **Package once.** After review, keep the reporting procedure in a team-only template or a separately authored private skill. Remove saved IDs, account details and routines before sharing. Avoid copying a working bot’s memory. [Bot templates](https://docs.grok.com/grok-bot/bots)
-2. **Check access on first use.** An existing connector is available across one owner’s bots. Each new owner signs in once. With admin approval, use a Grok Bot team rule to check skill availability and the owner’s opt-in before the first eligible task. Stop privately if either is missing. [Account connections](https://docs.grok.com/grok-bot/computer-and-apps) · [Team controls](https://docs.grok.com/grok-bot/teams-and-enterprises)
-3. **Enroll separately.** After owner approval, reuse an existing mapping or provision one ID per new bot, using its approved name. Keep the mapping in that bot’s memory. For future Hub-assisted enrollment, first verify that an identifier stays stable across chats and routines and differs across bots. Never infer identity from a matching name.
-4. **Validate before expanding.** Pilot one more opted-in bot. Check that its card is distinct, that a normal request and one allowed scheduled run each produce one cycle, and that pause and resume preserve its identity. Stop expansion on duplicate or missing reports. A skill can skip delivery-only turns, but reliable retry protection requires a stable occurrence key and server-side enforcement.
 
 #### Daily use with Grok Bot
 
