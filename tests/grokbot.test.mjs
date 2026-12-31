@@ -11,6 +11,34 @@ const rule = read(rulePath);
 const guide = read("README.md").split("### Grok Bot onboarding")[1].split("### Codex Desktop")[0];
 const server = JSON.parse(read(plugin + "/.mcp.json")).mcpServers.vantix;
 
+const teamPath = "setup/vantix-hub-reporting/SKILL.md";
+const team = read(teamPath);
+
+test("the team guide gives the owner the published opt-in before any manual setup", () => {
+  const onboarding = guide.split("#### Existing bots and troubleshooting")[0];
+  const message = "Enable Vantix Hub tracking for this bot under its current name for all eligible work and routines until I pause.";
+  assert.equal(onboarding.match(/^> (.+)$/m)?.[1], message);
+  assert.ok(guide.includes(teamPath));
+  assert.ok(onboarding.includes(server.url));
+  assert.doesNotMatch(onboarding, /<BOT_ID>|uuidgen|start_session/);
+  assert.match(team, /^---\nname: vantix-hub-reporting\ndescription: .+\n---/);
+  assert.equal(team.match(/^“(.+)”$/m)?.[1], message);
+  assert.match(team, /Installing this skill never enrolls a bot/);
+  assert.match(team, /verified owner in this bot’s private chat/);
+  assert.match(team, /sync_session.*list_agents\(\{\}\).*top-level agentId null/);
+  assert.match(team, /Do not create a test task or call Hub to register during setup/);
+});
+
+test("marketplace enrollment preserves one private identity and the pilot reporting cycle", () => {
+  assert.match(team, /verified existing mapping.*grokbot-reporting.*Use only one reporter/);
+  assert.match(team, /Never appropriate an existing card by name/);
+  assert.match(team, /first owner opt-in.*UUIDv4 once as sessionId/);
+  assert.match(team, /Pause immediately.*same mapping.*owner authorization and the saved ID/);
+  const reporting = "## Before reporting";
+  assert.ok(team.includes(reporting) && skill.includes(reporting));
+  assert.equal(team.slice(team.indexOf(reporting)), skill.slice(skill.indexOf(reporting)));
+});
+
 test("Grok onboarding links both local files and separates access checks from writes", () => {
   for (const value of [skillPath, rulePath, server.url, "agents:read", "sessions:write", "sessions:heartbeat"]) {
     assert.ok(guide.includes(value), value);
