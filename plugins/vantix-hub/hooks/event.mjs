@@ -39,6 +39,6 @@ export async function payload(platform, input, { enabled, shareTitles, home, ori
     return { ...args, childId: input.agent_id };
   }
   if (title) args.title = title;
-  const project = home ? await nativeProject(home, input.session_id) : membership(input.project);
+  const project = membership(input.project) ?? (home && await nativeProject(home, input.session_id, desktop ? input.cwd : undefined));
   return { ...args, ...project };
 }

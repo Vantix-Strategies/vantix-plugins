@@ -1,6 +1,6 @@
 import { createHash } from "node:crypto";
 import { readFileSync, lstatSync } from "node:fs";
-import { join } from "node:path";
+import { basename, isAbsolute, join, relative, resolve } from "node:path";
 
 export function membership(project) {
   if (project === null) return { projectState: "none" };
@@ -13,11 +13,29 @@ export function membership(project) {
   };
 }
 
-// No filesystem inference. Missing membership is distinct from a confirmed removal.
-export async function nativeProject(home, id) {
+// Fall back only to roots already saved as projects in Codex Desktop.
+function workspaceProject(state, cwd) {
+  const roots = state?.["electron-saved-workspace-roots"];
+  if (!Array.isArray(roots) || typeof cwd !== "string" || !isAbsolute(cwd)) return;
+  const matches = roots.filter(root => {
+    if (typeof root !== "string" || !isAbsolute(root)) return false;
+    const path = relative(root, cwd);
+    return path !== ".." && !path.startsWith("../") && !path.startsWith("..\\") && !isAbsolute(path);
+  }).sort((a, b) => resolve(b).length - resolve(a).length);
+  const root = matches[0];
+  if (root) return membership({
+    id: "codex-workspace-root:" + resolve(root),
+    name: state["electron-workspace-root-labels"]?.[root] ?? basename(root),
+  });
+}
+
+// Missing membership is distinct from a confirmed removal.
+export async function nativeProject(home, id, cwd) {
+  let state;
+  let assignment;
   try {
-    const state = JSON.parse(readFileSync(join(home, ".codex-global-state.json"), "utf8"));
-    const assignment = state["thread-project-assignments"]?.[id];
+    state = JSON.parse(readFileSync(join(home, ".codex-global-state.json"), "utf8"));
+    assignment = state["thread-project-assignments"]?.[id];
     if (assignment?.projectKind === "local") {
       const project = state["local-projects"]?.[assignment.projectId];
       if (project && project.id === assignment.projectId) return membership(project);
@@ -29,9 +47,10 @@ export async function nativeProject(home, id) {
     const db = new DatabaseSync(join(home, "state_5.sqlite"), { readOnly: true });
     try {
       const project = db.prepare("SELECT p.id,p.name FROM threads t JOIN projects p ON p.id=t.project_id WHERE t.id=?").get(id);
-      return membership(project);
+      if (project) return membership(project);
     } finally { db.close(); }
-  } catch { return undefined; }
+  } catch { /* Some desktop schemas have no project table. */ }
+  if (!assignment) return workspaceProject(state, cwd);
 }
 
 // Lifecycle hooks also fire for short-lived internal model turns. Require

@@ -22,7 +22,7 @@ test("require discovery on enable and allow offline removal", async () => {
   assert.equal(await prepare("", "enable", async () => {}), rule);
 });
 test("cloud rule uses account sessions, per-turn liveness and privacy exclusions", () => {
-  assert.ok(rule.length <= 1500);
+  assert.ok(rule.length <= 1600);
   for (const word of ["Every Codex Cloud turn", "short calculations", "Before solving", "Before final reply", "agentId is null", "start_session once", "sessionKey", "report_status", "heartbeat",
     "operationId", "private", "paused", "team-visible", "Never bypass approvals"]) assert.ok(rule.includes(word));
   assert.doesNotMatch(rule, /sync_session|send_message|read_inbox/);
@@ -50,11 +50,19 @@ test("v2 upgrades in place, removes offline, and rejects ambiguous instructions"
     for (const mode of ["enable", "remove"]) assert.throws(() => compose(bad, mode));
 });
 
-test("v3 registers with one caller-generated private key and retries only the same start", () => {
-  assert.ok(rule.startsWith("[Vantix Cloud tracking v3]"));
+test("v4 registers with one caller-generated private key and retries only the same start", () => {
+  assert.ok(rule.startsWith("[Vantix Cloud tracking v4]"));
   assert.match(rule, /Before first registration.*secure generator.*random UUIDv4 sessionKey.*start_session once with that key/);
   assert.match(rule, /retry once with identical arguments and same key/);
   assert.match(rule, /Never use agent\.id/);
   assert.match(rule, /key missing.*stop tracking/);
   assert.doesNotMatch(rule, /no sessionKey|omit sessionKey|without sessionKey/i);
+});
+
+test("v3 upgrades to native project fields while preserving personal instructions", () => {
+  const old = readFileSync("setup/cloud-v3.txt", "utf8").trim();
+  assert.equal(compose(old + "\nPersonal rules", "enable"), rule + "\nPersonal rules");
+  assert.throws(() => compose(old.replace("heartbeat", "custom"), "enable"));
+  assert.match(rule, /nativeProjectId and nativeProjectName together/);
+  assert.match(rule, /If absent, omit both/);
 });

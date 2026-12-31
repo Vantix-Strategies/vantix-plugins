@@ -15,11 +15,11 @@ test("the Vantix Strategies marketplace requests the tracking and Pages scopes",
   const root = entry.source.path;
   const plugin = read(root + "/.codex-plugin/plugin.json");
   assert.equal(plugin.name, entry.name);
-  assert.equal(plugin.version, "2.2.0");
+  assert.equal(plugin.version, "2.2.1");
   assert.deepEqual(read(root + "/" + plugin.mcpServers), {
     mcpServers: { vantix: { url: origin + "/api/mcp", scopes } },
   });
-  assert.match(readFileSync(root + "/hooks/bridge.mjs", "utf8"), /version: "2\.2\.0"/);
+  assert.match(readFileSync(root + "/hooks/bridge.mjs", "utf8"), /version: "2\.2\.1"/);
   assert.match(readFileSync(root + "/" + plugin.skills + "/hub-status/SKILL.md", "utf8"), /list_projects/);
 });
 
